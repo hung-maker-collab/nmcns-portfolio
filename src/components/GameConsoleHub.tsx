@@ -662,45 +662,81 @@ export function GameConsoleHub({
                 </h2>
 
                 {/* Theme Selector: Classic vs Công nghệ số */}
-                <div
-                  role="tablist"
-                  aria-label="Chọn giao diện trò chơi rắn"
-                  className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-[#F1F5F9] border border-[#DCE4F7]"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={!isDigital}
-                    onClick={() => {
-                      playBeep(soundEnabled, 'select');
-                      setSnakeTheme('classic');
-                    }}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-display font-bold transition-all cursor-pointer ${
-                      !isDigital
-                        ? 'bg-[#059669] text-white border border-[#181C32] shadow-[2px_2px_0_#181C32]'
-                        : 'text-[#475569] hover:text-[#181C32] border border-transparent'
-                    }`}
+                <div className="flex flex-col items-center gap-2">
+                  <div
+                    role="tablist"
+                    aria-label="Chọn giao diện trò chơi rắn"
+                    className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-[#F1F5F9] border border-[#DCE4F7]"
                   >
-                    <Gamepad2 className="w-3.5 h-3.5" />
-                    <span>Classic</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={isDigital}
-                    onClick={() => {
-                      playBeep(soundEnabled, 'select');
-                      setSnakeTheme('digital');
-                    }}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-display font-bold transition-all cursor-pointer ${
-                      isDigital
-                        ? 'bg-gradient-to-r from-[#3B5BFD] to-[#8B5CF6] text-white border border-[#181C32] shadow-[2px_2px_0_#181C32]'
-                        : 'text-[#475569] hover:text-[#181C32] border border-transparent'
-                    }`}
-                  >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Công nghệ số</span>
-                  </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={!isDigital}
+                      onClick={() => {
+                        playBeep(soundEnabled, 'select');
+                        setSnakeTheme('classic');
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-display font-bold transition-all cursor-pointer ${
+                        !isDigital
+                          ? 'bg-[#059669] text-white border border-[#181C32] shadow-[2px_2px_0_#181C32]'
+                          : 'text-[#475569] hover:text-[#181C32] border border-transparent'
+                      }`}
+                    >
+                      <Gamepad2 className="w-3.5 h-3.5" />
+                      <span>Classic</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={isDigital}
+                      onClick={() => {
+                        playBeep(soundEnabled, 'select');
+                        setSnakeTheme('digital');
+                      }}
+                      className={`relative inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-display font-bold transition-all cursor-pointer ${
+                        isDigital
+                          ? 'bg-gradient-to-r from-[#3B5BFD] via-[#7C3AED] to-[#EC4899] text-white border border-[#181C32] shadow-[2px_2px_0_#181C32]'
+                          : 'bg-gradient-to-r from-[#EEF2FF] via-[#F5F3FF] to-[#FDF2F8] text-[#4338CA] border border-[#818CF8] shadow-[0_0_0_3px_rgba(99,102,241,0.16),0_6px_16px_rgba(99,102,241,0.22)] hover:-translate-y-0.5 hover:border-[#4F46E5] animate-glow-breathe'
+                      }`}
+                    >
+                      {!isDigital && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -top-1 -right-1 flex h-2.5 w-2.5"
+                        >
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#EC4899] opacity-80" />
+                          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#EC4899] border border-white" />
+                        </span>
+                      )}
+                      <Sparkles
+                        className={`w-3.5 h-3.5 ${!isDigital ? 'text-[#EC4899] animate-sparkle' : ''}`}
+                      />
+                      <span>Công nghệ số</span>
+                      {!isDigital && (
+                        <span className="text-[9.5px] font-mono font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-gradient-to-r from-[#4F46E5] to-[#EC4899] text-white leading-none">
+                          Mới
+                        </span>
+                      )}
+                    </button>
+                  </div>
+
+                  {/* Friendly eye-catching nudge when opening in Classic mode */}
+                  {!isDigital && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playBeep(soundEnabled, 'select');
+                        setSnakeTheme('digital');
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#EEF2FF] to-[#FDF2F8] border border-[#C7D2FE] text-[11px] font-semibold text-[#4338CA] hover:border-[#818CF8] hover:shadow-xs transition-all cursor-pointer"
+                    >
+                      <Sparkles className="w-3 h-3 text-[#EC4899]" />
+                      <span>
+                        Thử ngay theme <strong>Công nghệ số</strong> để săn biểu tượng 15 công cụ
+                        của môn học ạ!
+                      </span>
+                    </button>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center gap-3 font-mono text-sm font-bold tabular-nums">
@@ -715,22 +751,50 @@ export function GameConsoleHub({
                 </div>
 
                 {isDigital && (
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl border border-[#DCE4F7] bg-white shadow-2xs text-xs">
-                    <span
-                      className="w-5 h-5 rounded-md border flex items-center justify-center shrink-0"
-                      style={{
-                        backgroundColor: currentTool.tileBg,
-                        borderColor: currentTool.border,
-                        color: currentTool.iconColor,
+                  <div className="flex flex-col items-center gap-2">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl border border-[#DCE4F7] bg-white shadow-2xs text-xs">
+                      <span
+                        className="w-5 h-5 rounded-md border flex items-center justify-center shrink-0"
+                        style={{
+                          backgroundColor: currentTool.tileBg,
+                          borderColor: currentTool.border,
+                          color: currentTool.iconColor,
+                        }}
+                      >
+                        <CurrentToolIcon className="w-3 h-3" strokeWidth={2.4} />
+                      </span>
+                      <span className="text-[#475569]">
+                        Mục tiêu:{' '}
+                        <strong className="text-[#181C32]">{currentTool.name}</strong>
+                        <span className="hidden sm:inline text-[#64748B]"> ({currentTool.role})</span>
+                      </span>
+                    </div>
+
+                    {/* Small animated clickable notice telling user to scroll down for the explanation */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playBeep(soundEnabled, 'select');
+                        document
+                          .getElementById('snake-meaning-card')
+                          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                       }}
+                      className="animate-scroll-notice inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#EEF2FF] via-[#F5F3FF] to-[#FDF2F8] border border-[#A5B4FC] text-[11.5px] font-semibold text-[#4338CA] hover:border-[#6366F1] transition-colors cursor-pointer"
                     >
-                      <CurrentToolIcon className="w-3 h-3" strokeWidth={2.4} />
-                    </span>
-                    <span className="text-[#475569]">
-                      Mục tiêu:{' '}
-                      <strong className="text-[#181C32]">{currentTool.name}</strong>
-                      <span className="hidden sm:inline text-[#64748B]"> ({currentTool.role})</span>
-                    </span>
+                      <span
+                        aria-hidden="true"
+                        className="relative w-4.5 h-4.5 rounded-full bg-white border border-[#C7D2FE] flex items-center justify-center shrink-0 shadow-2xs"
+                      >
+                        <ChevronDown className="w-3 h-3 text-[#EC4899] animate-bounce" strokeWidth={2.6} />
+                      </span>
+                      <span className="relative z-10">
+                        Kéo xuống dưới để xem giải thích vì sao có trò chơi này ạ
+                      </span>
+                      <Sparkles
+                        aria-hidden="true"
+                        className="w-3 h-3 text-[#7C3AED] animate-sparkle shrink-0"
+                      />
+                    </button>
                   </div>
                 )}
               </div>
@@ -904,7 +968,8 @@ export function GameConsoleHub({
               {/* Meaning & Reflection Card for the Công nghệ số Snake Theme */}
               {isDigital && (
                 <div
-                  className="w-full max-w-[760px] text-left rounded-2xl border border-[#C7D2FE] p-4 sm:p-5 space-y-3.5 shadow-[0_8px_22px_rgba(79,70,229,0.06)] animate-stagger"
+                  id="snake-meaning-card"
+                  className="scroll-mt-24 w-full max-w-[760px] text-left rounded-2xl border border-[#C7D2FE] p-4 sm:p-5 space-y-3.5 shadow-[0_8px_22px_rgba(79,70,229,0.06)] animate-stagger"
                   style={
                     {
                       background:
