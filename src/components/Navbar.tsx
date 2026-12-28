@@ -1,0 +1,129 @@
+import { useEffect, useState } from 'react';
+import type { PageId } from '../types/portfolio';
+import { playBeep } from '../utils/storage';
+
+const NAV_ITEMS: { id: PageId; label: string }[] = [
+  { id: 'about', label: 'Giới thiệu' },
+  { id: 'projects', label: 'Dự án' },
+  { id: 'reflection', label: 'Tổng kết' },
+];
+
+export function Navbar({
+  activePage,
+  showCover,
+  soundEnabled,
+  onNavigate,
+  onShowCover,
+}: {
+  activePage: PageId;
+  showCover: boolean;
+  soundEnabled: boolean;
+  onNavigate: (page: PageId) => void;
+  onShowCover: () => void;
+}) {
+  const [scrollPct, setScrollPct] = useState(0);
+
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      const doc = document.documentElement;
+      const maxScroll = Math.max(doc.scrollHeight - window.innerHeight, 0);
+      setScrollPct(maxScroll > 4 ? Math.min((window.scrollY / maxScroll) * 100, 100) : 0);
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [activePage, showCover]);
+
+  return (
+    <header className="no-print sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-[#DCE4F7]">
+      <div className="max-w-[1220px] mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-6 sm:gap-8">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+          <button
+            type="button"
+            onClick={() => {
+              playBeep(soundEnabled, 'select');
+              onShowCover();
+            }}
+            className="font-display text-lg sm:text-xl font-bold tracking-wide y2k-gradient-text whitespace-nowrap shrink-0 cursor-pointer transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
+          >
+            Digital Portfolio
+          </button>
+
+          <span aria-hidden="true" className="h-6 w-px bg-[#CBD5E1] shrink-0" />
+
+          <button
+            type="button"
+            onClick={() => {
+              playBeep(soundEnabled, 'select');
+              onShowCover();
+            }}
+            aria-label="Trường Đại học Ngoại ngữ – ĐHQGHN"
+            className="flex items-center gap-2.5 shrink-0 cursor-pointer transition-transform duration-200 hover:scale-[1.04]"
+          >
+            <img
+              src="/assets/logos/ulis-original.png"
+              alt="Logo Trường Đại học Ngoại ngữ (ULIS)"
+              className="h-7 sm:h-8 w-7 sm:w-8 rounded-md object-cover shadow-2xs"
+            />
+            <img
+              src="/assets/logos/vnu-transparent.png"
+              alt="Logo Đại học Quốc gia Hà Nội (VNU)"
+              className="hidden sm:block h-6.5 w-auto object-contain"
+            />
+          </button>
+        </div>
+
+        <nav aria-label="Điều hướng chính" className="flex items-center gap-4 sm:gap-8">
+          {NAV_ITEMS.map((item) => {
+            const isActive =
+              !showCover &&
+              (activePage === item.id || (item.id === 'about' && activePage === 'skills'));
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  playBeep(soundEnabled, 'select');
+                  onNavigate(item.id);
+                }}
+                className={`text-sm font-semibold pb-1 border-b-[2.5px] transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap shrink-0 cursor-pointer ${
+                  isActive
+                    ? 'text-[#3B5BFD] border-[#3B5BFD]'
+                    : 'text-[#525D7A] border-transparent hover:text-[#181C32] hover:border-[#CBD5E1]'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* Subtle Animated Scroll Progress Indicator */}
+      <div
+        aria-hidden="true"
+        className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-transparent pointer-events-none"
+      >
+        <div
+          className="h-full transition-[width] duration-150 ease-out animate-gradient-bar rounded-r-full"
+          style={{
+            width: `${scrollPct}%`,
+            backgroundImage:
+              'linear-gradient(90deg, #3B5BFD 0%, #8B5CF6 35%, #EC4899 68%, #3B5BFD 100%)',
+            opacity: scrollPct > 0.5 ? 1 : 0,
+          }}
+        />
+      </div>
+    </header>
+  );
+}
