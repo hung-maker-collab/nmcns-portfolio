@@ -19,8 +19,10 @@ import {
   List,
   Monitor,
   Palette,
+  RotateCcw,
   Sparkles,
   Target,
+  Trophy,
   X,
 } from 'lucide-react';
 import type {
@@ -278,6 +280,15 @@ export function GameConsoleHub({
   const [snakeMode, setSnakeMode] = useState(false);
   const [snakeTheme, setSnakeTheme] = useState<SnakeTheme>('classic');
   const [snakeScore, setSnakeScore] = useState(0);
+  const [snakeBestScore, setSnakeBestScore] = useState<number>(() => {
+    try {
+      const saved = window.localStorage.getItem('portfolio_snake_best');
+      const parsed = saved ? Number(saved) : 0;
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+    } catch {
+      return 0;
+    }
+  });
   const [snakeOver, setSnakeOver] = useState(false);
   const [foodPos, setFoodPos] = useState<{ x: number; y: number }>({ x: 10, y: 5 });
   const [activeToolIdx, setActiveToolIdx] = useState(0);
@@ -398,13 +409,14 @@ export function GameConsoleHub({
   useEffect(() => {
     if (!snakeMode) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      const key = e.key.toLowerCase();
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
         e.preventDefault();
-        if (e.key === 'ArrowUp') handleDirection('UP');
-        if (e.key === 'ArrowDown') handleDirection('DOWN');
-        if (e.key === 'ArrowLeft') handleDirection('LEFT');
-        if (e.key === 'ArrowRight') handleDirection('RIGHT');
       }
+      if (key === 'arrowup' || key === 'w') handleDirection('UP');
+      if (key === 'arrowdown' || key === 's') handleDirection('DOWN');
+      if (key === 'arrowleft' || key === 'a') handleDirection('LEFT');
+      if (key === 'arrowright' || key === 'd') handleDirection('RIGHT');
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -422,29 +434,25 @@ export function GameConsoleHub({
       const isDigital = snakeTheme === 'digital';
 
       if (isDigital) {
-        // Digital pastel grid canvas
+        // Digital pastel checkerboard canvas with crisp depth
         const bgGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-        bgGrad.addColorStop(0, '#F5F7FF');
-        bgGrad.addColorStop(0.55, '#F0F9FF');
+        bgGrad.addColorStop(0, '#EEF2FF');
+        bgGrad.addColorStop(0.5, '#F0F9FF');
         bgGrad.addColorStop(1, '#FDF2F8');
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        ctx.strokeStyle = 'rgba(99, 102, 241, 0.14)';
-        ctx.lineWidth = 1;
-        for (let i = 0; i <= GRID; i++) {
-          ctx.beginPath();
-          ctx.moveTo(i * cell, 0);
-          ctx.lineTo(i * cell, canvas.height);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(0, i * cell);
-          ctx.lineTo(canvas.width, i * cell);
-          ctx.stroke();
+        for (let r = 0; r < GRID; r++) {
+          for (let c = 0; c < GRID; c++) {
+            if ((r + c) % 2 === 0) {
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
+              ctx.fillRect(c * cell, r * cell, cell, cell);
+            }
+          }
         }
 
         // Subtle intersection circuit dots
-        ctx.fillStyle = 'rgba(99, 102, 241, 0.22)';
+        ctx.fillStyle = 'rgba(99, 102, 241, 0.2)';
         for (let r = 1; r < GRID; r += 2) {
           for (let c = 1; c < GRID; c += 2) {
             ctx.beginPath();
@@ -453,89 +461,156 @@ export function GameConsoleHub({
           }
         }
 
-        // Rounded gradient tech snake (food icon is rendered cleanly as a crisp SVG overlay)
+        // Soft glowing target halo underneath the active tool icon overlay
+        const fx = (foodRef.current.x + 0.5) * cell;
+        const fy = (foodRef.current.y + 0.5) * cell;
+        const halo = ctx.createRadialGradient(fx, fy, cell * 0.15, fx, fy, cell * 0.9);
+        halo.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
+        halo.addColorStop(1, 'rgba(236, 72, 153, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(fx, fy, cell * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rounded tapering gradient tech snake with soft drop shadow
         const total = snakeRef.current.length;
-        snakeRef.current.forEach((seg, idx) => {
-          const x = seg.x * cell + 1.5;
-          const y = seg.y * cell + 1.5;
-          const size = cell - 3;
+        for (let idx = total - 1; idx >= 0; idx--) {
+          const seg = snakeRef.current[idx];
           const ratio = total > 1 ? idx / (total - 1) : 0;
+          const inset = idx === 0 ? 1.2 : 1.5 + ratio * 2.2;
+          const x = seg.x * cell + inset;
+          const y = seg.y * cell + inset;
+          const size = cell - inset * 2;
+
+          ctx.save();
+          ctx.shadowColor = idx === 0 ? 'rgba(59, 91, 253, 0.34)' : 'rgba(124, 58, 237, 0.2)';
+          ctx.shadowBlur = idx === 0 ? 8 : 5;
+          ctx.shadowOffsetY = 2;
 
           if (idx === 0) {
-            ctx.fillStyle = '#3B5BFD';
-            roundRectPath(ctx, x, y, size, size, 6);
+            const headGrad = ctx.createLinearGradient(x, y, x + size, y + size);
+            headGrad.addColorStop(0, '#3B5BFD');
+            headGrad.addColorStop(1, '#6366F1');
+            ctx.fillStyle = headGrad;
+            roundRectPath(ctx, x, y, size, size, 7);
+            ctx.fill();
+            ctx.restore();
+
+            // Subtle glossy highlight on head
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+            roundRectPath(ctx, x + 2.5, y + 2, size - 5, size * 0.32, 3);
             ctx.fill();
 
-            // Cute eyes pointing along current direction
+            // Cute expressive eyes pointing along current direction
             ctx.fillStyle = '#FFFFFF';
             const d = dirRef.current;
             const e1 =
               d === 'RIGHT'
-                ? [x + size - 6, y + 5]
+                ? [x + size - 6.5, y + 6]
                 : d === 'LEFT'
-                  ? [x + 6, y + 5]
+                  ? [x + 6.5, y + 6]
                   : d === 'UP'
-                    ? [x + 5, y + 6]
-                    : [x + 5, y + size - 6];
+                    ? [x + 6, y + 6.5]
+                    : [x + 6, y + size - 6.5];
             const e2 =
               d === 'RIGHT'
-                ? [x + size - 6, y + size - 5]
+                ? [x + size - 6.5, y + size - 6]
                 : d === 'LEFT'
-                  ? [x + 6, y + size - 5]
+                  ? [x + 6.5, y + size - 6]
                   : d === 'UP'
-                    ? [x + size - 5, y + 6]
-                    : [x + size - 5, y + size - 6];
+                    ? [x + size - 6, y + 6.5]
+                    : [x + size - 6, y + size - 6.5];
 
             ctx.beginPath();
-            ctx.arc(e1[0], e1[1], 2.2, 0, Math.PI * 2);
-            ctx.arc(e2[0], e2[1], 2.2, 0, Math.PI * 2);
+            ctx.arc(e1[0], e1[1], 2.5, 0, Math.PI * 2);
+            ctx.arc(e2[0], e2[1], 2.5, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.fillStyle = '#181C32';
             ctx.beginPath();
-            ctx.arc(e1[0], e1[1], 1.1, 0, Math.PI * 2);
-            ctx.arc(e2[0], e2[1], 1.1, 0, Math.PI * 2);
+            ctx.arc(e1[0], e1[1], 1.2, 0, Math.PI * 2);
+            ctx.arc(e2[0], e2[1], 1.2, 0, Math.PI * 2);
             ctx.fill();
           } else {
-            // Smooth pastel-vibrant tech gradient from indigo -> violet -> pink
             const rCol = Math.round(99 + (236 - 99) * ratio);
             const gCol = Math.round(102 + (72 - 102) * ratio);
             const bCol = Math.round(241 + (153 - 241) * ratio);
             ctx.fillStyle = `rgb(${rCol}, ${gCol}, ${bCol})`;
-            roundRectPath(ctx, x + 0.5, y + 0.5, size - 1, size - 1, 5);
+            roundRectPath(ctx, x, y, size, size, Math.max(4, 6 - ratio * 2));
             ctx.fill();
+            ctx.restore();
           }
-        });
+        }
       } else {
-        // Classic original theme (unchanged)
-        ctx.fillStyle = '#F0FDF4';
+        // Classic crisp mint checkerboard theme
+        ctx.fillStyle = '#ECFDF5';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        ctx.strokeStyle = 'rgba(16, 185, 129, 0.16)';
-        ctx.lineWidth = 1;
-        for (let i = 0; i <= GRID; i++) {
-          ctx.beginPath();
-          ctx.moveTo(i * cell, 0);
-          ctx.lineTo(i * cell, canvas.height);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(0, i * cell);
-          ctx.lineTo(canvas.width, i * cell);
-          ctx.stroke();
+        for (let r = 0; r < GRID; r++) {
+          for (let c = 0; c < GRID; c++) {
+            if ((r + c) % 2 === 0) {
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+              ctx.fillRect(c * cell, r * cell, cell, cell);
+            }
+          }
         }
 
+        // Crisp glossy pink food square
+        const fx = foodRef.current.x * cell + 3;
+        const fy = foodRef.current.y * cell + 3;
+        const fs = cell - 6;
+        ctx.save();
+        ctx.shadowColor = 'rgba(236, 72, 153, 0.35)';
+        ctx.shadowBlur = 7;
         ctx.fillStyle = '#EC4899';
-        ctx.fillRect(
-          foodRef.current.x * cell + 3,
-          foodRef.current.y * cell + 3,
-          cell - 6,
-          cell - 6
-        );
+        roundRectPath(ctx, fx, fy, fs, fs, 4.5);
+        ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+        roundRectPath(ctx, fx + 2.5, fy + 2, fs * 0.45, fs * 0.25, 2);
+        ctx.fill();
 
-        snakeRef.current.forEach((seg, idx) => {
+        // Crisp emerald retro snake with tiny eyes on head
+        const total = snakeRef.current.length;
+        for (let idx = total - 1; idx >= 0; idx--) {
+          const seg = snakeRef.current[idx];
+          const x = seg.x * cell + 2;
+          const y = seg.y * cell + 2;
+          const size = cell - 4;
           ctx.fillStyle = idx === 0 ? '#059669' : '#34D399';
-          ctx.fillRect(seg.x * cell + 2, seg.y * cell + 2, cell - 4, cell - 4);
-        });
+          roundRectPath(ctx, x, y, size, size, idx === 0 ? 5 : 3.5);
+          ctx.fill();
+
+          if (idx === 0) {
+            ctx.fillStyle = '#FFFFFF';
+            const d = dirRef.current;
+            const e1 =
+              d === 'RIGHT'
+                ? [x + size - 5, y + 5]
+                : d === 'LEFT'
+                  ? [x + 5, y + 5]
+                  : d === 'UP'
+                    ? [x + 5, y + 5]
+                    : [x + 5, y + size - 5];
+            const e2 =
+              d === 'RIGHT'
+                ? [x + size - 5, y + size - 5]
+                : d === 'LEFT'
+                  ? [x + 5, y + size - 5]
+                  : d === 'UP'
+                    ? [x + size - 5, y + 5]
+                    : [x + size - 5, y + size - 5];
+            ctx.beginPath();
+            ctx.arc(e1[0], e1[1], 1.9, 0, Math.PI * 2);
+            ctx.arc(e2[0], e2[1], 1.9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#064E3B';
+            ctx.beginPath();
+            ctx.arc(e1[0], e1[1], 0.9, 0, Math.PI * 2);
+            ctx.arc(e2[0], e2[1], 0.9, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
       }
     };
 
@@ -564,7 +639,21 @@ export function GameConsoleHub({
 
       body.unshift(head);
       if (head.x === foodRef.current.x && head.y === foodRef.current.y) {
-        setSnakeScore((s) => s + 1);
+        setSnakeScore((s) => {
+          const nextScore = s + 1;
+          setSnakeBestScore((best) => {
+            if (nextScore > best) {
+              try {
+                window.localStorage.setItem('portfolio_snake_best', String(nextScore));
+              } catch {
+                // ignore storage errors
+              }
+              return nextScore;
+            }
+            return best;
+          });
+          return nextScore;
+        });
         playBeep(soundEnabled, 'score');
         if (snakeThemeRef.current === 'digital') {
           const eatenIdx = activeToolIdxRef.current;
@@ -654,10 +743,58 @@ export function GameConsoleHub({
           const isDigital = snakeTheme === 'digital';
           const currentTool = TOOLS_USED[activeToolIdx] ?? TOOLS_USED[0];
           const CurrentToolIcon = currentTool.icon;
+          const progressPct = Math.round((collectedToolIdxs.length / TOOLS_USED.length) * 100);
+          const completedAll = collectedToolIdxs.length === TOOLS_USED.length;
           return (
-            <div className="lcd-screen rounded-b-3xl min-h-[560px] flex flex-col items-center justify-center gap-4 p-5 sm:p-6 text-center animate-lcd-boot">
-              <div className="space-y-2">
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#181C32]">
+            <div
+              className="relative overflow-hidden rounded-b-3xl min-h-[600px] flex flex-col items-center gap-5 p-5 sm:p-8 text-center animate-lcd-boot"
+              style={{
+                background: isDigital
+                  ? 'radial-gradient(ellipse 65% 55% at 12% 10%, rgba(186, 230, 253, 0.52) 0%, transparent 65%), radial-gradient(ellipse 60% 55% at 88% 88%, rgba(251, 207, 232, 0.48) 0%, transparent 65%), radial-gradient(ellipse 45% 45% at 75% 16%, rgba(221, 214, 254, 0.45) 0%, transparent 68%), #FFFFFF'
+                  : 'radial-gradient(ellipse 65% 55% at 14% 12%, rgba(167, 243, 208, 0.5) 0%, transparent 65%), radial-gradient(ellipse 60% 55% at 86% 86%, rgba(186, 230, 253, 0.4) 0%, transparent 65%), #FFFFFF',
+              }}
+            >
+              {/* Soft Drifting Pastel Ambient Orbs */}
+              <span
+                aria-hidden="true"
+                className={`w-48 h-48 rounded-full blur-3xl absolute -top-12 -left-12 animate-orb-drift pointer-events-none ${
+                  isDigital ? 'bg-[#C7D2FE]/55' : 'bg-[#A7F3D0]/55'
+                }`}
+              />
+              <span
+                aria-hidden="true"
+                className={`w-52 h-52 rounded-full blur-3xl absolute -bottom-14 -right-12 animate-orb-drift-slow pointer-events-none ${
+                  isDigital ? 'bg-[#FBCFE8]/55' : 'bg-[#BAE6FD]/50'
+                }`}
+              />
+              <Sparkles
+                aria-hidden="true"
+                className={`w-4 h-4 absolute top-10 left-[10%] animate-sparkle pointer-events-none ${
+                  isDigital ? 'text-[#7C3AED]' : 'text-[#10B981]'
+                }`}
+              />
+              <Sparkles
+                aria-hidden="true"
+                className={`w-4 h-4 absolute top-14 right-[11%] animate-sparkle pointer-events-none ${
+                  isDigital ? 'text-[#EC4899]' : 'text-[#059669]'
+                }`}
+                style={{ animationDelay: '1.1s' }}
+              />
+
+              {/* Arcade Title + Theme Switcher */}
+              <div className="relative z-10 space-y-2.5 flex flex-col items-center">
+                <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/90 border border-[#DCE4F7] shadow-2xs text-[#4F46E5]">
+                  <Gamepad2 className="w-3 h-3 text-[#EC4899]" />
+                  <span>Góc thư giãn · Mini Game</span>
+                </div>
+
+                <h2
+                  className={`font-display text-3xl sm:text-4xl font-bold leading-tight ${
+                    isDigital
+                      ? 'y2k-gradient-text'
+                      : 'bg-gradient-to-r from-[#059669] via-[#10B981] to-[#0284C7] bg-clip-text text-transparent'
+                  }`}
+                >
                   Rắn săn mồi
                 </h2>
 
@@ -666,7 +803,7 @@ export function GameConsoleHub({
                   <div
                     role="tablist"
                     aria-label="Chọn giao diện trò chơi rắn"
-                    className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-[#F1F5F9] border border-[#DCE4F7]"
+                    className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/90 backdrop-blur-xs border border-[#DCE4F7] shadow-[0_6px_18px_rgba(79,70,229,0.08)]"
                   >
                     <button
                       type="button"
@@ -676,9 +813,9 @@ export function GameConsoleHub({
                         playBeep(soundEnabled, 'select');
                         setSnakeTheme('classic');
                       }}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-display font-bold transition-all cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-display font-bold transition-all cursor-pointer ${
                         !isDigital
-                          ? 'bg-[#059669] text-white border border-[#181C32] shadow-[2px_2px_0_#181C32]'
+                          ? 'bg-gradient-to-r from-[#059669] to-[#10B981] text-white border border-[#181C32] shadow-[2px_2px_0_#181C32]'
                           : 'text-[#475569] hover:text-[#181C32] border border-transparent'
                       }`}
                     >
@@ -693,7 +830,7 @@ export function GameConsoleHub({
                         playBeep(soundEnabled, 'select');
                         setSnakeTheme('digital');
                       }}
-                      className={`relative inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-display font-bold transition-all cursor-pointer ${
+                      className={`relative inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-display font-bold transition-all cursor-pointer ${
                         isDigital
                           ? 'bg-gradient-to-r from-[#3B5BFD] via-[#7C3AED] to-[#EC4899] text-white border border-[#181C32] shadow-[2px_2px_0_#181C32]'
                           : 'bg-gradient-to-r from-[#EEF2FF] via-[#F5F3FF] to-[#FDF2F8] text-[#4338CA] border border-[#818CF8] shadow-[0_0_0_3px_rgba(99,102,241,0.16),0_6px_16px_rgba(99,102,241,0.22)] hover:-translate-y-0.5 hover:border-[#4F46E5] animate-glow-breathe'
@@ -728,7 +865,7 @@ export function GameConsoleHub({
                         playBeep(soundEnabled, 'select');
                         setSnakeTheme('digital');
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#EEF2FF] to-[#FDF2F8] border border-[#C7D2FE] text-[11px] font-semibold text-[#4338CA] hover:border-[#818CF8] hover:shadow-xs transition-all cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gradient-to-r from-[#EEF2FF] to-[#FDF2F8] border border-[#C7D2FE] text-[11px] font-semibold text-[#4338CA] hover:border-[#818CF8] hover:shadow-xs transition-all cursor-pointer"
                     >
                       <Sparkles className="w-3 h-3 text-[#EC4899]" />
                       <span>
@@ -737,40 +874,9 @@ export function GameConsoleHub({
                       </span>
                     </button>
                   )}
-                </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-3 font-mono text-sm font-bold tabular-nums">
-                  <span className={isDigital ? 'text-[#4F46E5]' : 'text-[#059669]'}>
-                    Điểm: {snakeScore}
-                  </span>
+                  {/* Small animated clickable notice telling user to scroll down for the explanation */}
                   {isDigital && (
-                    <span className="text-xs text-[#64748B]">
-                      · Đã thu thập {collectedToolIdxs.length}/{TOOLS_USED.length} công cụ
-                    </span>
-                  )}
-                </div>
-
-                {isDigital && (
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl border border-[#DCE4F7] bg-white shadow-2xs text-xs">
-                      <span
-                        className="w-5 h-5 rounded-md border flex items-center justify-center shrink-0"
-                        style={{
-                          backgroundColor: currentTool.tileBg,
-                          borderColor: currentTool.border,
-                          color: currentTool.iconColor,
-                        }}
-                      >
-                        <CurrentToolIcon className="w-3 h-3" strokeWidth={2.4} />
-                      </span>
-                      <span className="text-[#475569]">
-                        Mục tiêu:{' '}
-                        <strong className="text-[#181C32]">{currentTool.name}</strong>
-                        <span className="hidden sm:inline text-[#64748B]"> ({currentTool.role})</span>
-                      </span>
-                    </div>
-
-                    {/* Small animated clickable notice telling user to scroll down for the explanation */}
                     <button
                       type="button"
                       onClick={() => {
@@ -795,175 +901,333 @@ export function GameConsoleHub({
                         className="w-3 h-3 text-[#7C3AED] animate-sparkle shrink-0"
                       />
                     </button>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
 
-              <div
-                className={`relative w-[260px] h-[260px] sm:w-[294px] sm:h-[294px] border-2 rounded-xl shadow-xs overflow-hidden transition-colors ${
-                  isDigital ? 'border-[#4F46E5]' : 'border-[#181C32]'
-                }`}
-              >
-                <canvas
-                  ref={canvasRef}
-                  width={294}
-                  height={294}
-                  className="block w-full h-full"
-                />
-
-                {/* Crisp Digital Tool Icon Overlay on the Board */}
-                {isDigital && !snakeOver && (
+              {/* MAIN ARCADE STAGE: Glowing Board + Side HUD Card */}
+              <div className="relative z-10 w-full max-w-[790px] flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6">
+                {/* LEFT: Board Frame + Tactile D-Pad */}
+                <div className="flex flex-col items-center gap-4 shrink-0">
+                  {/* Sleek Glowing Board Bezel */}
                   <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute flex items-center justify-center transition-none"
-                    style={{
-                      left: `${(foodPos.x / GRID) * 100}%`,
-                      top: `${(foodPos.y / GRID) * 100}%`,
-                      width: `${100 / GRID}%`,
-                      height: `${100 / GRID}%`,
-                    }}
+                    className={`p-2.5 rounded-3xl border-2 shadow-[0_14px_34px_rgba(79,70,229,0.12)] transition-all ${
+                      isDigital
+                        ? 'bg-gradient-to-br from-[#EEF2FF] via-[#FFFFFF] to-[#FDF2F8] border-[#A5B4FC]'
+                        : 'bg-gradient-to-br from-[#ECFDF5] via-[#FFFFFF] to-[#F0F9FF] border-[#6EE7B7]'
+                    }`}
                   >
                     <div
-                      className="w-[96%] h-[96%] rounded-md border flex items-center justify-center shadow-[0_2px_6px_rgba(79,70,229,0.28)] animate-pulse"
-                      style={{
-                        backgroundColor: currentTool.tileBg,
-                        borderColor: currentTool.iconColor,
-                        color: currentTool.iconColor,
-                      }}
+                      className={`relative w-[280px] h-[280px] sm:w-[336px] sm:h-[336px] border-2 rounded-2xl overflow-hidden transition-colors shadow-inner ${
+                        isDigital ? 'border-[#4F46E5]' : 'border-[#059669]'
+                      }`}
                     >
-                      <CurrentToolIcon className="w-[74%] h-[74%]" strokeWidth={2.5} />
-                    </div>
-                  </div>
-                )}
+                      <canvas
+                        ref={canvasRef}
+                        width={336}
+                        height={336}
+                        className="block w-full h-full"
+                      />
 
-                {/* Brief Collected Tool Toast */}
-                {isDigital && lastEatenToast && !snakeOver && (
-                  <div
-                    key={lastEatenToast.id}
-                    className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-lg bg-white/95 border border-[#C7D2FE] shadow-sm text-[11px] font-bold whitespace-nowrap animate-lcd-boot"
-                    style={{ color: lastEatenToast.color }}
-                  >
-                    +1 {lastEatenToast.name}
-                  </div>
-                )}
+                      {/* Crisp Digital Tool Icon Overlay on the Board */}
+                      {isDigital && !snakeOver && (
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute flex items-center justify-center transition-none"
+                          style={{
+                            left: `${(foodPos.x / GRID) * 100}%`,
+                            top: `${(foodPos.y / GRID) * 100}%`,
+                            width: `${100 / GRID}%`,
+                            height: `${100 / GRID}%`,
+                          }}
+                        >
+                          <div
+                            className="w-[96%] h-[96%] rounded-md border flex items-center justify-center shadow-[0_2px_8px_rgba(79,70,229,0.32)] animate-pulse"
+                            style={{
+                              backgroundColor: currentTool.tileBg,
+                              borderColor: currentTool.iconColor,
+                              color: currentTool.iconColor,
+                            }}
+                          >
+                            <CurrentToolIcon className="w-[74%] h-[74%]" strokeWidth={2.5} />
+                          </div>
+                        </div>
+                      )}
 
-                {snakeOver && (
-                  <div className="absolute inset-0 bg-white/92 backdrop-blur-xs flex flex-col items-center justify-center gap-3 p-4">
-                    <div className="font-display text-2xl font-bold text-[#DB2777]">
-                      Kết thúc
-                    </div>
-                    <div className="space-y-0.5 font-mono text-sm text-[#181C32] tabular-nums">
-                      <div>Điểm đạt được: {snakeScore}</div>
-                      {isDigital && (
-                        <div className="text-xs text-[#4F46E5]">
-                          Đã thu thập: {collectedToolIdxs.length}/{TOOLS_USED.length} công cụ số
+                      {/* Brief Collected Tool Toast */}
+                      {isDigital && lastEatenToast && !snakeOver && (
+                        <div
+                          key={lastEatenToast.id}
+                          className="pointer-events-none absolute top-2.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/95 border border-[#C7D2FE] shadow-md text-[11.5px] font-bold whitespace-nowrap animate-lcd-boot"
+                          style={{ color: lastEatenToast.color }}
+                        >
+                          +1 {lastEatenToast.name}
+                        </div>
+                      )}
+
+                      {snakeOver && (
+                        <div className="absolute inset-0 bg-white/92 backdrop-blur-sm flex flex-col items-center justify-center gap-3 p-5 animate-lcd-boot">
+                          <div className="w-11 h-11 rounded-2xl bg-[#FDF2F8] border-2 border-[#FBCFE8] text-[#DB2777] flex items-center justify-center">
+                            <Trophy className="w-5 h-5" />
+                          </div>
+                          <div className="font-display text-2xl font-bold text-[#181C32]">
+                            Kết thúc lượt chơi
+                          </div>
+                          <div className="space-y-0.5 font-mono text-sm text-[#334155] tabular-nums">
+                            <div>
+                              Điểm: <strong className="text-[#4F46E5]">{snakeScore}</strong> · Kỷ
+                              lục: <strong className="text-[#059669]">{snakeBestScore}</strong>
+                            </div>
+                            {isDigital && (
+                              <div className="text-xs text-[#64748B]">
+                                Đã thu thập {collectedToolIdxs.length}/{TOOLS_USED.length} công cụ số
+                              </div>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={resetSnake}
+                            className="pixel-btn-primary px-5 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            <span>Chơi lại</span>
+                          </button>
                         </div>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      onClick={resetSnake}
-                      className="pixel-btn-primary px-5 py-2 rounded-xl text-xs font-bold cursor-pointer"
+                  </div>
+
+                  {/* Tactile Keycap Arrow Controls */}
+                  <div className="flex flex-col items-center gap-2">
+                    <div
+                      className="grid grid-cols-3 grid-rows-2 gap-1.5 w-[150px]"
+                      aria-label="Điều khiển rắn săn mồi"
                     >
-                      Chơi lại
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* Compact Arrow Controls for Mouse / Touch */}
-              <div className="grid grid-cols-3 grid-rows-2 gap-1.5 w-[138px]" aria-label="Điều khiển rắn săn mồi">
-                <div />
-                <button
-                  type="button"
-                  aria-label="Lên"
-                  onClick={() => handleDirection('UP')}
-                  className={`h-10 bg-white border border-[#CBD5E1] active:scale-95 flex items-center justify-center rounded-xl cursor-pointer shadow-2xs transition-all ${
-                    isDigital
-                      ? 'hover:border-[#4F46E5] hover:bg-[#EEF2FF]'
-                      : 'hover:border-[#059669] hover:bg-[#ECFDF5]'
-                  }`}
-                >
-                  <ChevronUp className="w-4 h-4 text-[#181C32]" />
-                </button>
-                <div />
-                <button
-                  type="button"
-                  aria-label="Trái"
-                  onClick={() => handleDirection('LEFT')}
-                  className={`h-10 bg-white border border-[#CBD5E1] active:scale-95 flex items-center justify-center rounded-xl cursor-pointer shadow-2xs transition-all ${
-                    isDigital
-                      ? 'hover:border-[#4F46E5] hover:bg-[#EEF2FF]'
-                      : 'hover:border-[#059669] hover:bg-[#ECFDF5]'
-                  }`}
-                >
-                  <ChevronLeft className="w-4 h-4 text-[#181C32]" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Xuống"
-                  onClick={() => handleDirection('DOWN')}
-                  className={`h-10 bg-white border border-[#CBD5E1] active:scale-95 flex items-center justify-center rounded-xl cursor-pointer shadow-2xs transition-all ${
-                    isDigital
-                      ? 'hover:border-[#4F46E5] hover:bg-[#EEF2FF]'
-                      : 'hover:border-[#059669] hover:bg-[#ECFDF5]'
-                  }`}
-                >
-                  <ChevronDown className="w-4 h-4 text-[#181C32]" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Phải"
-                  onClick={() => handleDirection('RIGHT')}
-                  className={`h-10 bg-white border border-[#CBD5E1] active:scale-95 flex items-center justify-center rounded-xl cursor-pointer shadow-2xs transition-all ${
-                    isDigital
-                      ? 'hover:border-[#4F46E5] hover:bg-[#EEF2FF]'
-                      : 'hover:border-[#059669] hover:bg-[#ECFDF5]'
-                  }`}
-                >
-                  <ChevronRight className="w-4 h-4 text-[#181C32]" />
-                </button>
-              </div>
-
-              <p className="text-xs font-mono text-[#64748B]">
-                Dùng phím mũi tên hoặc các nút điều hướng bên trên
-              </p>
-
-              {/* Collected Digital Tools Tray (only in Công nghệ số theme) */}
-              {isDigital && (
-                <div className="w-full max-w-[460px] pt-2 border-t border-dashed border-[#DCE4F7] space-y-2">
-                  <div className="text-[11px] font-mono font-semibold text-[#64748B]">
-                    Bộ sưu tập {TOOLS_USED.length} công cụ số đã sử dụng trong môn học
-                  </div>
-                  <div className="flex flex-wrap items-center justify-center gap-1.5">
-                    {TOOLS_USED.map((tool, idx) => {
-                      const Icon = tool.icon;
-                      const collected = collectedToolIdxs.includes(idx);
-                      const isTarget = idx === activeToolIdx;
-                      return (
-                        <div
-                          key={tool.name}
-                          title={`${tool.name} — ${tool.role}`}
-                          className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-all duration-200 ${
-                            collected
-                              ? 'scale-100 opacity-100 shadow-2xs'
-                              : isTarget
-                                ? 'scale-110 opacity-95 ring-2 ring-[#6366F1]/40'
-                                : 'opacity-35 grayscale'
-                          }`}
-                          style={{
-                            backgroundColor: collected || isTarget ? tool.tileBg : '#F1F5F9',
-                            borderColor: collected || isTarget ? tool.border : '#CBD5E1',
-                            color: collected || isTarget ? tool.iconColor : '#94A3B8',
-                          }}
-                        >
-                          <Icon className="w-3.5 h-3.5" strokeWidth={2.2} />
-                        </div>
-                      );
-                    })}
+                      <div />
+                      <button
+                        type="button"
+                        aria-label="Lên"
+                        onClick={() => handleDirection('UP')}
+                        className={`h-11 bg-white border-2 active:translate-y-0.5 active:shadow-none flex items-center justify-center rounded-xl cursor-pointer transition-all ${
+                          isDigital
+                            ? 'border-[#C7D2FE] shadow-[0_3px_0_#C7D2FE] hover:border-[#6366F1] hover:bg-[#EEF2FF]'
+                            : 'border-[#A7F3D0] shadow-[0_3px_0_#A7F3D0] hover:border-[#059669] hover:bg-[#ECFDF5]'
+                        }`}
+                      >
+                        <ChevronUp className="w-4.5 h-4.5 text-[#181C32]" strokeWidth={2.5} />
+                      </button>
+                      <div />
+                      <button
+                        type="button"
+                        aria-label="Trái"
+                        onClick={() => handleDirection('LEFT')}
+                        className={`h-11 bg-white border-2 active:translate-y-0.5 active:shadow-none flex items-center justify-center rounded-xl cursor-pointer transition-all ${
+                          isDigital
+                            ? 'border-[#C7D2FE] shadow-[0_3px_0_#C7D2FE] hover:border-[#6366F1] hover:bg-[#EEF2FF]'
+                            : 'border-[#A7F3D0] shadow-[0_3px_0_#A7F3D0] hover:border-[#059669] hover:bg-[#ECFDF5]'
+                        }`}
+                      >
+                        <ChevronLeft className="w-4.5 h-4.5 text-[#181C32]" strokeWidth={2.5} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Xuống"
+                        onClick={() => handleDirection('DOWN')}
+                        className={`h-11 bg-white border-2 active:translate-y-0.5 active:shadow-none flex items-center justify-center rounded-xl cursor-pointer transition-all ${
+                          isDigital
+                            ? 'border-[#C7D2FE] shadow-[0_3px_0_#C7D2FE] hover:border-[#6366F1] hover:bg-[#EEF2FF]'
+                            : 'border-[#A7F3D0] shadow-[0_3px_0_#A7F3D0] hover:border-[#059669] hover:bg-[#ECFDF5]'
+                        }`}
+                      >
+                        <ChevronDown className="w-4.5 h-4.5 text-[#181C32]" strokeWidth={2.5} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Phải"
+                        onClick={() => handleDirection('RIGHT')}
+                        className={`h-11 bg-white border-2 active:translate-y-0.5 active:shadow-none flex items-center justify-center rounded-xl cursor-pointer transition-all ${
+                          isDigital
+                            ? 'border-[#C7D2FE] shadow-[0_3px_0_#C7D2FE] hover:border-[#6366F1] hover:bg-[#EEF2FF]'
+                            : 'border-[#A7F3D0] shadow-[0_3px_0_#A7F3D0] hover:border-[#059669] hover:bg-[#ECFDF5]'
+                        }`}
+                      >
+                        <ChevronRight className="w-4.5 h-4.5 text-[#181C32]" strokeWidth={2.5} />
+                      </button>
+                    </div>
+                    <p className="text-[11px] font-mono text-[#64748B]">
+                      Phím mũi tên · W A S D · hoặc nút bấm
+                    </p>
                   </div>
                 </div>
-              )}
+
+                {/* RIGHT: Polished Arcade HUD & Progress Panel */}
+                <div className="w-full max-w-[360px] space-y-3.5 text-left">
+                  {/* Compact Score & Best Score Chips */}
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div
+                      className={`rounded-2xl border-2 p-3.5 flex flex-col gap-0.5 shadow-2xs ${
+                        isDigital
+                          ? 'bg-gradient-to-br from-[#EEF2FF] to-white border-[#A5B4FC]'
+                          : 'bg-gradient-to-br from-[#ECFDF5] to-white border-[#6EE7B7]'
+                      }`}
+                    >
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+                        Điểm hiện tại
+                      </span>
+                      <span
+                        className={`font-display text-3xl font-bold tabular-nums leading-none ${
+                          isDigital ? 'text-[#4338CA]' : 'text-[#059669]'
+                        }`}
+                      >
+                        {snakeScore}
+                      </span>
+                    </div>
+                    <div className="rounded-2xl border-2 p-3.5 flex flex-col gap-0.5 bg-gradient-to-br from-[#FEF3C7] to-white border-[#FCD34D] shadow-2xs">
+                      <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#B45309]">
+                        <Trophy className="w-3 h-3" />
+                        <span>Kỷ lục</span>
+                      </span>
+                      <span className="font-display text-3xl font-bold tabular-nums leading-none text-[#B45309]">
+                        {snakeBestScore}
+                      </span>
+                    </div>
+                  </div>
+
+                  {isDigital ? (
+                    <>
+                      {/* Live Target Tool Card */}
+                      <div className="rounded-2xl border-2 border-[#C7D2FE] bg-white/95 p-3.5 space-y-2.5 shadow-[0_8px_20px_rgba(79,70,229,0.08)]">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#4F46E5]">
+                            Mục tiêu tiếp theo
+                          </span>
+                          <span className="font-mono text-[10px] font-semibold text-[#64748B]">
+                            #{activeToolIdx + 1} / {TOOLS_USED.length}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <div
+                            className="w-11 h-11 rounded-xl border-2 flex items-center justify-center shrink-0 shadow-2xs animate-badge-float"
+                            style={{
+                              backgroundColor: currentTool.tileBg,
+                              borderColor: currentTool.border,
+                              color: currentTool.iconColor,
+                            }}
+                          >
+                            <CurrentToolIcon className="w-5 h-5" strokeWidth={2.4} />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-display text-[15px] font-bold text-[#181C32] leading-tight truncate">
+                              {currentTool.name}
+                            </div>
+                            <div className="text-[11.5px] text-[#64748B] truncate mt-0.5">
+                              {currentTool.role}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Collection Progress Grid (5 x 3) */}
+                      <div className="rounded-2xl border border-[#DCE4F7] bg-white/92 p-3.5 space-y-3 shadow-2xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-display text-xs font-bold text-[#181C32]">
+                            Bộ sưu tập công cụ số
+                          </span>
+                          <span className="font-mono text-[11px] font-bold text-[#4F46E5] tabular-nums">
+                            {collectedToolIdxs.length}/{TOOLS_USED.length}
+                          </span>
+                        </div>
+
+                        <div className="h-2 w-full rounded-full bg-[#EEF2FF] overflow-hidden border border-[#DCE4F7]">
+                          <div
+                            className="h-full rounded-full transition-all duration-300 animate-gradient-bar"
+                            style={{
+                              width: `${progressPct}%`,
+                              background:
+                                'linear-gradient(90deg, #3B5BFD 0%, #8B5CF6 50%, #EC4899 100%)',
+                            }}
+                          />
+                        </div>
+
+                        {completedAll && (
+                          <div className="rounded-xl bg-[#ECFDF5] border border-[#6EE7B7] px-3 py-1.5 text-[11.5px] font-bold text-[#047857] text-center">
+                            Hoàn thành trọn bộ 15/15 công cụ số!
+                          </div>
+                        )}
+
+                        <div className="grid grid-cols-5 gap-2">
+                          {TOOLS_USED.map((tool, idx) => {
+                            const Icon = tool.icon;
+                            const collected = collectedToolIdxs.includes(idx);
+                            const isTarget = idx === activeToolIdx;
+                            return (
+                              <div
+                                key={tool.name}
+                                title={`${tool.name} — ${tool.role}`}
+                                className={`relative h-10 rounded-xl border flex items-center justify-center transition-all duration-200 ${
+                                  collected
+                                    ? 'scale-100 opacity-100 shadow-2xs'
+                                    : isTarget
+                                      ? 'scale-105 opacity-100 ring-2 ring-[#6366F1]/50 animate-pulse'
+                                      : 'opacity-40 grayscale'
+                                }`}
+                                style={{
+                                  backgroundColor: collected || isTarget ? tool.tileBg : '#F1F5F9',
+                                  borderColor: collected || isTarget ? tool.border : '#CBD5E1',
+                                  color: collected || isTarget ? tool.iconColor : '#94A3B8',
+                                }}
+                              >
+                                <Icon className="w-4 h-4" strokeWidth={2.2} />
+                                {collected && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="w-2 h-2 rounded-full bg-[#10B981] border border-white absolute -top-0.5 -right-0.5"
+                                  />
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="rounded-2xl border border-[#A7F3D0] bg-white/92 p-4 space-y-3 shadow-2xs">
+                      <div className="font-display text-sm font-bold text-[#065F46]">
+                        Chế độ cổ điển (Classic)
+                      </div>
+                      <p className="text-[12.5px] text-[#475569] leading-relaxed">
+                        Điều khiển chú rắn xanh lá ăn thật nhiều ô màu hồng để lập kỷ lục mới. Bấm
+                        nút bên dưới để chuyển sang theme <strong>Công nghệ số</strong> và mở khóa
+                        bộ sưu tập 15 công cụ của học phần ạ!
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playBeep(soundEnabled, 'open');
+                          setSnakeTheme('digital');
+                        }}
+                        className="pixel-btn-primary w-full py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Khám phá theme Công nghệ số</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Quick Restart Button */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playBeep(soundEnabled, 'select');
+                      resetSnake();
+                    }}
+                    className="pixel-btn-secondary w-full py-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Bắt đầu lượt mới</span>
+                  </button>
+                </div>
+              </div>
 
               {/* Meaning & Reflection Card for the Công nghệ số Snake Theme */}
               {isDigital && (
