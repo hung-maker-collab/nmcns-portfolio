@@ -79,7 +79,7 @@ export function ReflectionOverview({
     <div className="space-y-5">
       {/* 1. VIBRANT PASTEL HERO BANNER */}
       <section
-        className="relative overflow-hidden rounded-3xl border-2 border-[#A7F3D0] p-5 sm:p-6 animate-stagger"
+        className="dm-hero-reflection relative overflow-hidden rounded-3xl border-2 border-[#A7F3D0] p-5 sm:p-6 animate-stagger"
         style={
           {
             background:
@@ -328,7 +328,7 @@ export function ReflectionOverview({
 
           {/* After Column */}
           <div
-            className="rounded-2xl border border-[#A7F3D0] p-4 space-y-2.5"
+            className="dm-card-emerald rounded-2xl border border-[#A7F3D0] p-4 space-y-2.5"
             style={{
               background: 'linear-gradient(155deg, #ECFDF5 0%, #EEF2FF 100%)',
             }}
@@ -361,7 +361,7 @@ export function ReflectionOverview({
       {/* 4. TWO HIGHLIGHT INSIGHT CARDS */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-stretch">
         <section
-          className="rounded-2xl border-2 border-[#6EE7B7] p-5 space-y-2.5 hover-lift animate-stagger"
+          className="dm-card-emerald rounded-2xl border-2 border-[#6EE7B7] p-5 space-y-2.5 hover-lift animate-stagger"
           style={
             {
               background: 'linear-gradient(150deg, #ECFDF5 0%, #F0FDFA 100%)',
@@ -383,7 +383,7 @@ export function ReflectionOverview({
         </section>
 
         <section
-          className="rounded-2xl border-2 border-[#7DD3FC] p-5 space-y-2.5 hover-lift animate-stagger"
+          className="dm-card-sky rounded-2xl border-2 border-[#7DD3FC] p-5 space-y-2.5 hover-lift animate-stagger"
           style={
             {
               background: 'linear-gradient(150deg, #F0F9FF 0%, #EEF2FF 100%)',
@@ -422,10 +422,16 @@ export function ReflectionOverview({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-stretch">
           {reflection.futurePlan.map((step, idx) => {
             const theme = PLAN_THEMES[idx % PLAN_THEMES.length];
+            const dmClass =
+              idx % 3 === 0
+                ? 'dm-card-indigo'
+                : idx % 3 === 1
+                  ? 'dm-card-pink'
+                  : 'dm-card-emerald';
             return (
               <div
                 key={idx}
-                className="rounded-2xl border p-4 space-y-2 hover-lift"
+                className={`${dmClass} rounded-2xl border p-4 space-y-2 hover-lift`}
                 style={{
                   background: theme.bg,
                   borderColor: theme.border,
@@ -438,7 +444,7 @@ export function ReflectionOverview({
                   {theme.badge}
                 </span>
                 <p
-                  className="text-[12.5px] sm:text-[13px] leading-relaxed font-medium"
+                  className="dm-plan-text text-[12.5px] sm:text-[13px] leading-relaxed font-medium"
                   style={{ color: theme.text }}
                 >
                   {step}
@@ -451,7 +457,7 @@ export function ReflectionOverview({
 
       {/* 6. AI ACADEMIC INTEGRITY DECLARATION CARD */}
       <section
-        className="rounded-2xl border-2 border-[#C7D2FE] overflow-hidden shadow-[0_6px_20px_rgba(79,70,229,0.06)] animate-stagger"
+        className="dm-card-indigo rounded-2xl border-2 border-[#C7D2FE] overflow-hidden shadow-[0_6px_20px_rgba(79,70,229,0.06)] animate-stagger"
         style={
           {
             background:
@@ -513,7 +519,7 @@ export function ReflectionOverview({
 
       {/* 7. WARM CLOSING THANK-YOU BANNER */}
       <section
-        className="rounded-2xl border-2 border-[#A7F3D0] p-5 text-center space-y-1.5 animate-stagger"
+        className="dm-hero-thankyou rounded-2xl border-2 border-[#A7F3D0] p-5 text-center space-y-1.5 animate-stagger"
         style={
           {
             background:
@@ -535,7 +541,7 @@ export function ReflectionOverview({
 
       {/* 8. SNAKE GAME INVITATION CARD FOR INSTRUCTORS */}
       <section
-        className="relative overflow-hidden rounded-2xl border-2 border-[#C7D2FE] shadow-[0_10px_28px_rgba(79,70,229,0.08)] hover-lift animate-stagger"
+        className="dm-hero-invite relative overflow-hidden rounded-2xl border-2 border-[#C7D2FE] shadow-[0_10px_28px_rgba(79,70,229,0.08)] hover-lift animate-stagger"
         style={
           {
             background:

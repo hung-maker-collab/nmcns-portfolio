@@ -77,11 +77,13 @@ export function Navbar({
                 alt="Logo Trường Đại học Ngoại ngữ (ULIS)"
                 className="h-7 sm:h-8 w-7 sm:w-8 rounded-md object-cover shadow-2xs"
               />
-              <img
-                src="/assets/logos/vnu-transparent.png"
-                alt="Logo Đại học Quốc gia Hà Nội (VNU)"
-                className="h-5.5 sm:h-6.5 w-auto object-contain"
-              />
+              <span className="inline-flex items-center rounded-md dark:bg-white/95 dark:px-1.5 dark:py-0.5 dark:shadow-xs transition-colors">
+                <img
+                  src="/assets/logos/vnu-transparent.png"
+                  alt="Logo Đại học Quốc gia Hà Nội (VNU)"
+                  className="h-5.5 sm:h-6.5 w-auto object-contain"
+                />
+              </span>
             </button>
           </div>
 

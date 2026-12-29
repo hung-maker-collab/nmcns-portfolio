@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Download, Loader2, Volume2, VolumeX } from 'lucide-react';
+import { Download, Loader2, Monitor, Moon, Sun, Volume2, VolumeX } from 'lucide-react';
 import { GameConsoleHub } from './components/GameConsoleHub';
 import { LightboxModal } from './components/LightboxModal';
 import { Navbar } from './components/Navbar';
@@ -9,6 +9,20 @@ import { DEFAULT_PORTFOLIO } from './data/defaultPortfolio';
 import type { PageId } from './types/portfolio';
 import { exportContainerToPdf } from './utils/exportPortfolioPdf';
 import { playBeep, unlockAudio } from './utils/storage';
+import {
+  applyTheme,
+  getSavedThemeMode,
+  resolveTheme,
+  saveThemeMode,
+  type ResolvedTheme,
+  type ThemeMode,
+} from './utils/theme';
+
+const THEME_OPTIONS: { mode: ThemeMode; label: string; title: string; icon: typeof Monitor }[] = [
+  { mode: 'system', label: 'Hệ thống', title: 'Tự động theo giao diện thiết bị', icon: Monitor },
+  { mode: 'light', label: 'Sáng', title: 'Chế độ sáng', icon: Sun },
+  { mode: 'dark', label: 'Tối', title: 'Chế độ tối', icon: Moon },
+];
 
 export default function App() {
   const data = DEFAULT_PORTFOLIO;
@@ -16,6 +30,10 @@ export default function App() {
   const [activePage, setActivePage] = useState<PageId>('about');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [themeMode, setThemeMode] = useState<ThemeMode>(getSavedThemeMode);
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
+    resolveTheme(getSavedThemeMode())
+  );
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [pdfProgress, setPdfProgress] = useState<{ current: number; total: number } | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
@@ -25,6 +43,29 @@ export default function App() {
     caption: string;
     alt: string;
   } | null>(null);
+
+  useEffect(() => {
+    const nextResolved = resolveTheme(themeMode);
+    applyTheme(nextResolved);
+    setResolvedTheme(nextResolved);
+    saveThemeMode(themeMode);
+
+    if (themeMode !== 'system' || typeof window === 'undefined' || !window.matchMedia) {
+      return;
+    }
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => {
+      const updated = resolveTheme('system');
+      applyTheme(updated);
+      setResolvedTheme(updated);
+    };
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    }
+    mq.addListener(onChange);
+    return () => mq.removeListener(onChange);
+  }, [themeMode]);
 
   useEffect(() => {
     const handleUnlock = () => {
@@ -101,7 +142,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <div className="no-print flex-1 flex flex-col">
+      <div className="theme-app no-print flex-1 flex flex-col">
         <Navbar
           activePage={activePage}
           showCover={showCover}
@@ -117,6 +158,7 @@ export default function App() {
             activePage={activePage}
             selectedProjectId={selectedProjectId}
             soundEnabled={soundEnabled}
+            resolvedTheme={resolvedTheme}
             onOpenPortfolio={handleOpenPortfolio}
             onShowCover={handleShowCover}
             onNavigate={handleNavigate}
@@ -126,9 +168,9 @@ export default function App() {
           />
         </main>
 
-        <footer className="border-t border-[#DCE4F7] bg-white/80 mt-auto">
-          <div className="max-w-[1160px] mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs text-[#525D7A]">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <footer className="border-t border-[#DCE4F7] bg-white/80 backdrop-blur-sm mt-auto">
+          <div className="max-w-[1160px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3.5 sm:gap-4 text-xs text-[#525D7A]">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1 text-center sm:text-left">
               <span className="text-[#181C32] font-semibold">{data.profile.fullName}</span>
               <span aria-hidden="true">·</span>
               <span>{data.profile.courseName}</span>
@@ -136,57 +178,96 @@ export default function App() {
               <span>{data.profile.semester}</span>
             </div>
 
-            <div className="flex flex-col items-start sm:items-end gap-1 shrink-0">
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <button
-                  type="button"
-                  onClick={handleExportFullPortfolio}
-                  disabled={isExportingPdf}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EEF2FF] hover:bg-[#E0E7FF] border border-[#C7D2FE] text-[#3730A3] font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-75 disabled:cursor-wait"
-                  title="Tải trực tiếp toàn bộ Portfolio (Lời mở đầu, Kỹ năng, 7 báo cáo & Tổng kết) thành 1 file PDF"
-                >
-                  {isExportingPdf ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Download className="w-3.5 h-3.5" />
-                  )}
-                  <span>
-                    {isExportingPdf
-                      ? `Đang xuất PDF${
-                          pdfProgress && pdfProgress.current > 0
-                            ? ` (${pdfProgress.current}/${pdfProgress.total})`
-                            : '...'
-                        }`
-                      : 'Tải PDF Portfolio'}
-                  </span>
-                </button>
+            <div className="w-full sm:w-auto flex flex-col items-stretch sm:items-end gap-2 sm:gap-1 min-w-0">
+              <div className="w-full sm:w-auto flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 min-w-0">
+                {/* Mobile Row 1: PDF Export + Sound Toggle side by side */}
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] sm:flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={handleExportFullPortfolio}
+                    disabled={isExportingPdf}
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[42px] sm:min-h-0 px-3.5 sm:px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg bg-[#EEF2FF] hover:bg-[#E0E7FF] border border-[#C7D2FE] text-[#3730A3] font-semibold transition-all active:scale-[0.98] touch-manipulation whitespace-nowrap cursor-pointer disabled:opacity-75 disabled:cursor-wait"
+                    title="Tải trực tiếp toàn bộ Portfolio (Lời mở đầu, Kỹ năng, 7 báo cáo & Tổng kết) thành 1 file PDF"
+                  >
+                    {isExportingPdf ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                    ) : (
+                      <Download className="w-3.5 h-3.5 shrink-0" />
+                    )}
+                    <span className="truncate">
+                      {isExportingPdf
+                        ? `Đang xuất PDF${
+                            pdfProgress && pdfProgress.current > 0
+                              ? ` (${pdfProgress.current}/${pdfProgress.total})`
+                              : '...'
+                          }`
+                        : 'Tải PDF Portfolio'}
+                    </span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = !soundEnabled;
-                    setSoundEnabled(next);
-                    if (next) playBeep(true, 'select');
-                  }}
-                  className="inline-flex items-center gap-1.5 hover:text-[#3B5BFD] transition-colors whitespace-nowrap cursor-pointer"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !soundEnabled;
+                      setSoundEnabled(next);
+                      if (next) playBeep(true, 'select');
+                    }}
+                    className="footer-sound-btn inline-flex items-center justify-center gap-1.5 min-h-[42px] sm:min-h-0 px-3 sm:px-0 py-2 sm:py-0 rounded-xl sm:rounded-none hover:text-[#3B5BFD] font-semibold sm:font-normal transition-all active:scale-[0.97] touch-manipulation whitespace-nowrap cursor-pointer shrink-0"
+                  >
+                    {soundEnabled ? (
+                      <Volume2 className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
+                    ) : (
+                      <VolumeX className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
+                    )}
+                    <span>{soundEnabled ? 'Âm thanh bật' : 'Âm thanh tắt'}</span>
+                  </button>
+                </div>
+
+                {/* Mobile Row 2: Full-width thumb-friendly 3-segment Theme Switcher */}
+                <div
+                  role="radiogroup"
+                  aria-label="Chọn giao diện sáng tối"
+                  className="theme-switcher grid grid-cols-3 sm:inline-flex items-center gap-1 sm:gap-0.5 p-1 sm:p-0.5 rounded-xl sm:rounded-lg border border-[#DCE4F7] bg-[#F1F5FF] w-full sm:w-auto"
                 >
-                  {soundEnabled ? (
-                    <Volume2 className="w-3.5 h-3.5" />
-                  ) : (
-                    <VolumeX className="w-3.5 h-3.5" />
-                  )}
-                  <span>{soundEnabled ? 'Âm thanh bật' : 'Âm thanh tắt'}</span>
-                </button>
+                  {THEME_OPTIONS.map((opt) => {
+                    const Icon = opt.icon;
+                    const active = themeMode === opt.mode;
+                    return (
+                      <button
+                        key={opt.mode}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        title={opt.title}
+                        onClick={() => {
+                          playBeep(soundEnabled, 'select');
+                          setThemeMode(opt.mode);
+                        }}
+                        className={`inline-flex items-center justify-center gap-1 min-h-[40px] sm:min-h-0 px-1.5 sm:px-2 py-2 sm:py-1 rounded-lg sm:rounded-md text-[11.5px] sm:text-[11px] font-semibold transition-all active:scale-[0.97] touch-manipulation whitespace-nowrap cursor-pointer ${
+                          active ? 'theme-switcher-btn-active' : 'theme-switcher-btn'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5 sm:w-3 sm:h-3 shrink-0" strokeWidth={2.2} />
+                        <span>{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
               {pdfError && (
-                <p className="text-[11px] text-[#BE123C] font-medium">{pdfError}</p>
+                <p className="text-[11px] text-[#BE123C] font-medium text-center sm:text-right">
+                  {pdfError}
+                </p>
               )}
             </div>
           </div>
         </footer>
+
+        {/* Fullscreen Image Lightbox inside .theme-app so it matches light/dark mode */}
+        <LightboxModal item={lightboxItem} onClose={() => setLightboxItem(null)} />
       </div>
 
-      {/* Hidden off-screen A4 capture DOM mounted only while generating direct PDF */}
+      {/* Hidden off-screen A4 capture DOM mounted only while generating direct PDF (always light mode) */}
       {isExportingPdf && (
         <div
           ref={captureRootRef}
@@ -197,11 +278,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Print / PDF A4 Layout for Ctrl+P */}
+      {/* Print / PDF A4 Layout for Ctrl+P (always light mode) */}
       <PrintDocument data={data} projectId={selectedProjectId} mode="print" />
-
-      {/* Fullscreen Image Lightbox */}
-      <LightboxModal item={lightboxItem} onClose={() => setLightboxItem(null)} />
     </div>
   );
 }

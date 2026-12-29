@@ -156,7 +156,7 @@ function CountUpNumber({ target, duration = 680 }: { target: number; duration?: 
   return <>{val}</>;
 }
 
-function HexRadarChart() {
+function HexRadarChart({ isDark = false }: { isDark?: boolean }) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const width = 430;
   const height = 310;
@@ -204,9 +204,29 @@ function HexRadarChart() {
             <polygon
               key={level}
               points={pts}
-              fill={level === 1 ? '#F5F7FF' : level === 0.5 ? '#EEF2FF' : 'none'}
-              fillOpacity={level === 0.5 ? 0.5 : 1}
-              stroke={level === 1 ? '#A5B4FC' : '#CBD5E1'}
+              fill={
+                isDark
+                  ? level === 1
+                    ? 'rgba(30, 41, 74, 0.72)'
+                    : level === 0.5
+                      ? 'rgba(99, 102, 241, 0.14)'
+                      : 'none'
+                  : level === 1
+                    ? '#F5F7FF'
+                    : level === 0.5
+                      ? '#EEF2FF'
+                      : 'none'
+              }
+              fillOpacity={level === 0.5 ? (isDark ? 0.8 : 0.5) : 1}
+              stroke={
+                isDark
+                  ? level === 1
+                    ? '#6366F1'
+                    : '#334155'
+                  : level === 1
+                    ? '#A5B4FC'
+                    : '#CBD5E1'
+              }
               strokeWidth={level === 1 ? 1.4 : 0.9}
               strokeDasharray={level === 0.75 || level === 0.25 ? '3 3' : undefined}
               className="animate-radar-ring"
@@ -226,7 +246,7 @@ function HexRadarChart() {
               y1={cy}
               x2={outer.x}
               y2={outer.y}
-              stroke={isHovered ? '#4F46E5' : '#CBD5E1'}
+              stroke={isHovered ? (isDark ? '#A5B4FC' : '#4F46E5') : isDark ? '#334155' : '#CBD5E1'}
               strokeWidth={isHovered ? 1.8 : 0.9}
               className="animate-radar-axis transition-colors duration-150"
               style={{ '--i': idx } as CSSProperties}
@@ -246,7 +266,7 @@ function HexRadarChart() {
 
         {/* Animated Data Dots + Soft Expanding Ripple Halos */}
         {dataPoints.map((pt, idx) => {
-          const strokeColor = idx % 2 === 0 ? '#4F46E5' : '#EC4899';
+          const strokeColor = idx % 2 === 0 ? (isDark ? '#818CF8' : '#4F46E5') : (isDark ? '#F472B6' : '#EC4899');
           const isHovered = hoveredIdx === idx;
           return (
             <g
@@ -266,7 +286,7 @@ function HexRadarChart() {
                 cx={pt.x}
                 cy={pt.y}
                 r={isHovered ? 6.4 : 4.8}
-                fill="#FFFFFF"
+                fill={isDark ? '#0F172A' : '#FFFFFF'}
                 stroke={strokeColor}
                 strokeWidth={isHovered ? 3 : 2.5}
                 className="animate-radar-dot transition-all duration-150"
@@ -289,7 +309,7 @@ function HexRadarChart() {
               x={lp.x}
               y={lp.y + dyStart}
               textAnchor={anchor}
-              fill={isHovered ? '#4338CA' : '#334155'}
+              fill={isHovered ? (isDark ? '#A5B4FC' : '#4338CA') : isDark ? '#E2E8F0' : '#334155'}
               fontSize={isHovered ? '12' : '11.5'}
               fontFamily="Be Vietnam Pro, system-ui, sans-serif"
               fontWeight={isHovered ? '700' : '600'}
@@ -329,11 +349,14 @@ function HexRadarChart() {
 
 export function SkillsOverview({
   data,
+  resolvedTheme = 'light',
   onOpenProjects,
 }: {
   data: PortfolioData;
+  resolvedTheme?: 'light' | 'dark';
   onOpenProjects: () => void;
 }) {
+  const isDark = resolvedTheme === 'dark';
   const [activeCategory, setActiveCategory] = useState<ToolCategory>('all');
 
   const filteredTools =
@@ -392,7 +415,7 @@ export function SkillsOverview({
     <div className="space-y-5">
       {/* VIBRANT PASTEL HERO BANNER */}
       <section
-        className="relative overflow-hidden rounded-3xl border-2 border-[#FBCFE8] p-5 sm:p-6 animate-stagger"
+        className="dm-hero-skills relative overflow-hidden rounded-3xl border-2 border-[#FBCFE8] p-5 sm:p-6 animate-stagger"
         style={
           {
             background:
@@ -443,10 +466,26 @@ export function SkillsOverview({
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
         {stats.map((stat, idx) => {
           const Icon = stat.icon;
+          const dmClass =
+            idx === 0
+              ? 'dm-card-indigo'
+              : idx === 1
+                ? 'dm-card-pink'
+                : idx === 2
+                  ? 'dm-card-sky'
+                  : 'dm-card-emerald';
+          const darkText =
+            idx === 0
+              ? '#A5B4FC'
+              : idx === 1
+                ? '#F9A8D4'
+                : idx === 2
+                  ? '#7DD3FC'
+                  : '#6EE7B7';
           return (
             <div
               key={stat.label}
-              className="group rounded-2xl border-2 p-4 space-y-2.5 hover-lift animate-stagger"
+              className={`${dmClass} group rounded-2xl border-2 p-4 space-y-2.5 hover-lift animate-stagger`}
               style={
                 {
                   background: stat.gradient,
@@ -457,18 +496,18 @@ export function SkillsOverview({
             >
               <div className="flex items-center justify-between gap-2">
                 <div
-                  className="w-9 h-9 rounded-xl border flex items-center justify-center transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6"
+                  className="dm-icon-chip w-9 h-9 rounded-xl border flex items-center justify-center transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6"
                   style={{
-                    backgroundColor: stat.iconBg,
+                    backgroundColor: isDark ? 'rgba(15, 23, 42, 0.72)' : stat.iconBg,
                     borderColor: stat.border,
-                    color: stat.text,
+                    color: isDark ? darkText : stat.text,
                   }}
                 >
                   <Icon className="w-[18px] h-[18px]" strokeWidth={2.2} />
                 </div>
                 <div
                   className="font-display text-3xl font-bold tabular-nums leading-none"
-                  style={{ color: stat.text }}
+                  style={{ color: isDark ? darkText : stat.text }}
                 >
                   <CountUpNumber target={stat.value} />
                 </div>
@@ -501,7 +540,7 @@ export function SkillsOverview({
             </span>
           </div>
           <div className="flex-1 flex items-center justify-center py-2">
-            <HexRadarChart />
+            <HexRadarChart isDark={isDark} />
           </div>
         </div>
 
@@ -522,13 +561,24 @@ export function SkillsOverview({
             <div className="space-y-3.5">
               {THINKING_BARS.map((item, idx) => {
                 const Icon = item.icon;
+                const darkBarColor =
+                  idx === 0
+                    ? '#A5B4FC'
+                    : idx === 1
+                      ? '#F9A8D4'
+                      : idx === 2
+                        ? '#6EE7B7'
+                        : '#7DD3FC';
                 return (
                   <div key={item.label} className="space-y-1.5 group">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2 min-w-0">
                         <span
                           className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110"
-                          style={{ backgroundColor: item.bg, color: item.textColor }}
+                          style={{
+                            backgroundColor: isDark ? 'rgba(30, 41, 74, 0.9)' : item.bg,
+                            color: isDark ? darkBarColor : item.textColor,
+                          }}
                         >
                           <Icon className="w-3.5 h-3.5" />
                         </span>
@@ -543,14 +593,14 @@ export function SkillsOverview({
                       </div>
                       <span
                         className="font-mono text-xs font-bold tabular-nums shrink-0"
-                        style={{ color: item.textColor }}
+                        style={{ color: isDark ? darkBarColor : item.textColor }}
                       >
                         <CountUpNumber target={item.percent} duration={760} />%
                       </span>
                     </div>
                     <div
                       className="h-2.5 w-full rounded-full overflow-hidden border border-[#E2E8F0]"
-                      style={{ backgroundColor: item.bg }}
+                      style={{ backgroundColor: isDark ? '#1E293B' : item.bg }}
                     >
                       <div
                         className="h-full rounded-full animate-bar-fill"

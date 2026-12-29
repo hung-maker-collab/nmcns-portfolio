@@ -92,7 +92,7 @@ function PixelHandheldEmblem() {
 function StudentAvatar({ fullName }: { fullName: string }) {
   return (
     <div
-      className="w-24 h-24 mx-auto rounded-2xl border-2 border-[#DCE4F7] flex flex-col items-center justify-center p-2 relative overflow-hidden bg-white shadow-xs"
+      className="dm-avatar-box w-24 h-24 mx-auto rounded-2xl border-2 border-[#DCE4F7] flex flex-col items-center justify-center p-2 relative overflow-hidden bg-white shadow-xs"
       style={{
         background:
           'linear-gradient(150deg, #F0F9FF 0%, #FFFFFF 48%, #EEF2FF 100%)',
@@ -257,6 +257,7 @@ export function GameConsoleHub({
   activePage,
   selectedProjectId,
   soundEnabled,
+  resolvedTheme = 'light',
   onOpenPortfolio,
   onShowCover,
   onNavigate,
@@ -269,6 +270,7 @@ export function GameConsoleHub({
   activePage: PageId;
   selectedProjectId: string | null;
   soundEnabled: boolean;
+  resolvedTheme?: 'light' | 'dark';
   onOpenPortfolio: () => void;
   onShowCover: () => void;
   onNavigate: (page: PageId) => void;
@@ -432,27 +434,38 @@ export function GameConsoleHub({
     const draw = () => {
       const cell = canvas.width / GRID;
       const isDigital = snakeTheme === 'digital';
+      const isDark = resolvedTheme === 'dark';
 
       if (isDigital) {
-        // Digital pastel checkerboard canvas with crisp depth
+        // Digital checkerboard canvas with crisp depth (light pastel / midnight neon)
         const bgGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-        bgGrad.addColorStop(0, '#EEF2FF');
-        bgGrad.addColorStop(0.5, '#F0F9FF');
-        bgGrad.addColorStop(1, '#FDF2F8');
+        if (isDark) {
+          bgGrad.addColorStop(0, '#0F172A');
+          bgGrad.addColorStop(0.5, '#131D36');
+          bgGrad.addColorStop(1, '#1E1535');
+        } else {
+          bgGrad.addColorStop(0, '#EEF2FF');
+          bgGrad.addColorStop(0.5, '#F0F9FF');
+          bgGrad.addColorStop(1, '#FDF2F8');
+        }
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         for (let r = 0; r < GRID; r++) {
           for (let c = 0; c < GRID; c++) {
             if ((r + c) % 2 === 0) {
-              ctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
+              ctx.fillStyle = isDark
+                ? 'rgba(148, 163, 255, 0.075)'
+                : 'rgba(255, 255, 255, 0.56)';
               ctx.fillRect(c * cell, r * cell, cell, cell);
             }
           }
         }
 
         // Subtle intersection circuit dots
-        ctx.fillStyle = 'rgba(99, 102, 241, 0.2)';
+        ctx.fillStyle = isDark
+          ? 'rgba(129, 140, 248, 0.28)'
+          : 'rgba(99, 102, 241, 0.2)';
         for (let r = 1; r < GRID; r += 2) {
           for (let c = 1; c < GRID; c += 2) {
             ctx.beginPath();
@@ -464,12 +477,12 @@ export function GameConsoleHub({
         // Soft glowing target halo underneath the active tool icon overlay
         const fx = (foodRef.current.x + 0.5) * cell;
         const fy = (foodRef.current.y + 0.5) * cell;
-        const halo = ctx.createRadialGradient(fx, fy, cell * 0.15, fx, fy, cell * 0.9);
-        halo.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
+        const halo = ctx.createRadialGradient(fx, fy, cell * 0.15, fx, fy, cell * 0.95);
+        halo.addColorStop(0, isDark ? 'rgba(167, 139, 250, 0.45)' : 'rgba(99, 102, 241, 0.28)');
         halo.addColorStop(1, 'rgba(236, 72, 153, 0)');
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(fx, fy, cell * 0.9, 0, Math.PI * 2);
+        ctx.arc(fx, fy, cell * 0.95, 0, Math.PI * 2);
         ctx.fill();
 
         // Rounded tapering gradient tech snake with soft drop shadow
@@ -483,21 +496,27 @@ export function GameConsoleHub({
           const size = cell - inset * 2;
 
           ctx.save();
-          ctx.shadowColor = idx === 0 ? 'rgba(59, 91, 253, 0.34)' : 'rgba(124, 58, 237, 0.2)';
-          ctx.shadowBlur = idx === 0 ? 8 : 5;
-          ctx.shadowOffsetY = 2;
+          ctx.shadowColor = isDark
+            ? idx === 0
+              ? 'rgba(96, 165, 250, 0.65)'
+              : 'rgba(192, 132, 252, 0.4)'
+            : idx === 0
+              ? 'rgba(59, 91, 253, 0.34)'
+              : 'rgba(124, 58, 237, 0.2)';
+          ctx.shadowBlur = idx === 0 ? (isDark ? 12 : 8) : isDark ? 8 : 5;
+          ctx.shadowOffsetY = isDark ? 0 : 2;
 
           if (idx === 0) {
             const headGrad = ctx.createLinearGradient(x, y, x + size, y + size);
-            headGrad.addColorStop(0, '#3B5BFD');
-            headGrad.addColorStop(1, '#6366F1');
+            headGrad.addColorStop(0, isDark ? '#60A5FA' : '#3B5BFD');
+            headGrad.addColorStop(1, isDark ? '#818CF8' : '#6366F1');
             ctx.fillStyle = headGrad;
             roundRectPath(ctx, x, y, size, size, 7);
             ctx.fill();
             ctx.restore();
 
             // Subtle glossy highlight on head
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
             roundRectPath(ctx, x + 2.5, y + 2, size - 5, size * 0.32, 3);
             ctx.fill();
 
@@ -526,15 +545,21 @@ export function GameConsoleHub({
             ctx.arc(e2[0], e2[1], 2.5, 0, Math.PI * 2);
             ctx.fill();
 
-            ctx.fillStyle = '#181C32';
+            ctx.fillStyle = '#0F172A';
             ctx.beginPath();
             ctx.arc(e1[0], e1[1], 1.2, 0, Math.PI * 2);
             ctx.arc(e2[0], e2[1], 1.2, 0, Math.PI * 2);
             ctx.fill();
           } else {
-            const rCol = Math.round(99 + (236 - 99) * ratio);
-            const gCol = Math.round(102 + (72 - 102) * ratio);
-            const bCol = Math.round(241 + (153 - 241) * ratio);
+            const rCol = isDark
+              ? Math.round(129 + (244 - 129) * ratio)
+              : Math.round(99 + (236 - 99) * ratio);
+            const gCol = isDark
+              ? Math.round(140 + (114 - 140) * ratio)
+              : Math.round(102 + (72 - 102) * ratio);
+            const bCol = isDark
+              ? Math.round(248 + (182 - 248) * ratio)
+              : Math.round(241 + (153 - 241) * ratio);
             ctx.fillStyle = `rgb(${rCol}, ${gCol}, ${bCol})`;
             roundRectPath(ctx, x, y, size, size, Math.max(4, 6 - ratio * 2));
             ctx.fill();
@@ -542,14 +567,16 @@ export function GameConsoleHub({
           }
         }
       } else {
-        // Classic crisp mint checkerboard theme
-        ctx.fillStyle = '#ECFDF5';
+        // Classic checkerboard theme (mint pastel / deep emerald night)
+        ctx.fillStyle = isDark ? '#0B221B' : '#ECFDF5';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         for (let r = 0; r < GRID; r++) {
           for (let c = 0; c < GRID; c++) {
             if ((r + c) % 2 === 0) {
-              ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+              ctx.fillStyle = isDark
+                ? 'rgba(52, 211, 153, 0.08)'
+                : 'rgba(255, 255, 255, 0.55)';
               ctx.fillRect(c * cell, r * cell, cell, cell);
             }
           }
@@ -560,13 +587,15 @@ export function GameConsoleHub({
         const fy = foodRef.current.y * cell + 3;
         const fs = cell - 6;
         ctx.save();
-        ctx.shadowColor = 'rgba(236, 72, 153, 0.35)';
-        ctx.shadowBlur = 7;
-        ctx.fillStyle = '#EC4899';
+        ctx.shadowColor = isDark
+          ? 'rgba(244, 114, 182, 0.72)'
+          : 'rgba(236, 72, 153, 0.35)';
+        ctx.shadowBlur = isDark ? 12 : 7;
+        ctx.fillStyle = isDark ? '#F472B6' : '#EC4899';
         roundRectPath(ctx, fx, fy, fs, fs, 4.5);
         ctx.fill();
         ctx.restore();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
         roundRectPath(ctx, fx + 2.5, fy + 2, fs * 0.45, fs * 0.25, 2);
         ctx.fill();
 
@@ -577,9 +606,21 @@ export function GameConsoleHub({
           const x = seg.x * cell + 2;
           const y = seg.y * cell + 2;
           const size = cell - 4;
-          ctx.fillStyle = idx === 0 ? '#059669' : '#34D399';
+          ctx.save();
+          if (isDark) {
+            ctx.shadowColor = idx === 0 ? 'rgba(52, 211, 153, 0.55)' : 'rgba(16, 185, 129, 0.28)';
+            ctx.shadowBlur = idx === 0 ? 10 : 5;
+          }
+          ctx.fillStyle = isDark
+            ? idx === 0
+              ? '#34D399'
+              : '#10B981'
+            : idx === 0
+              ? '#059669'
+              : '#34D399';
           roundRectPath(ctx, x, y, size, size, idx === 0 ? 5 : 3.5);
           ctx.fill();
+          ctx.restore();
 
           if (idx === 0) {
             ctx.fillStyle = '#FFFFFF';
@@ -688,7 +729,7 @@ export function GameConsoleHub({
     }, 170);
 
     return () => window.clearInterval(timer);
-  }, [snakeMode, snakeOver, snakeTheme, spawnFood, soundEnabled]);
+  }, [snakeMode, snakeOver, snakeTheme, resolvedTheme, spawnFood, soundEnabled]);
 
   const handleToggleGame = () => {
     playBeep(soundEnabled, 'select');
@@ -747,7 +788,9 @@ export function GameConsoleHub({
           const completedAll = collectedToolIdxs.length === TOOLS_USED.length;
           return (
             <div
-              className="relative overflow-hidden rounded-b-3xl min-h-[600px] flex flex-col items-center gap-5 p-5 sm:p-8 text-center animate-lcd-boot"
+              className={`relative overflow-hidden rounded-b-3xl min-h-[600px] flex flex-col items-center gap-5 p-5 sm:p-8 text-center animate-lcd-boot ${
+                isDigital ? 'dm-hero-snake-digital' : 'dm-hero-snake-classic'
+              }`}
               style={{
                 background: isDigital
                   ? 'radial-gradient(ellipse 65% 55% at 12% 10%, rgba(186, 230, 253, 0.52) 0%, transparent 65%), radial-gradient(ellipse 60% 55% at 88% 88%, rgba(251, 207, 232, 0.48) 0%, transparent 65%), radial-gradient(ellipse 45% 45% at 75% 16%, rgba(221, 214, 254, 0.45) 0%, transparent 68%), #FFFFFF'
@@ -913,8 +956,8 @@ export function GameConsoleHub({
                   <div
                     className={`p-2.5 rounded-3xl border-2 shadow-[0_14px_34px_rgba(79,70,229,0.12)] transition-all ${
                       isDigital
-                        ? 'bg-gradient-to-br from-[#EEF2FF] via-[#FFFFFF] to-[#FDF2F8] border-[#A5B4FC]'
-                        : 'bg-gradient-to-br from-[#ECFDF5] via-[#FFFFFF] to-[#F0F9FF] border-[#6EE7B7]'
+                        ? 'dm-snake-bezel-digital bg-gradient-to-br from-[#EEF2FF] via-[#FFFFFF] to-[#FDF2F8] border-[#A5B4FC]'
+                        : 'dm-snake-bezel-classic bg-gradient-to-br from-[#ECFDF5] via-[#FFFFFF] to-[#F0F9FF] border-[#6EE7B7]'
                     }`}
                   >
                     <div
@@ -1067,8 +1110,8 @@ export function GameConsoleHub({
                     <div
                       className={`rounded-2xl border-2 p-3.5 flex flex-col gap-0.5 shadow-2xs ${
                         isDigital
-                          ? 'bg-gradient-to-br from-[#EEF2FF] to-white border-[#A5B4FC]'
-                          : 'bg-gradient-to-br from-[#ECFDF5] to-white border-[#6EE7B7]'
+                          ? 'dm-card-indigo bg-gradient-to-br from-[#EEF2FF] to-white border-[#A5B4FC]'
+                          : 'dm-card-emerald bg-gradient-to-br from-[#ECFDF5] to-white border-[#6EE7B7]'
                       }`}
                     >
                       <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
@@ -1082,7 +1125,7 @@ export function GameConsoleHub({
                         {snakeScore}
                       </span>
                     </div>
-                    <div className="rounded-2xl border-2 p-3.5 flex flex-col gap-0.5 bg-gradient-to-br from-[#FEF3C7] to-white border-[#FCD34D] shadow-2xs">
+                    <div className="dm-card-amber rounded-2xl border-2 p-3.5 flex flex-col gap-0.5 bg-gradient-to-br from-[#FEF3C7] to-white border-[#FCD34D] shadow-2xs">
                       <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#B45309]">
                         <Trophy className="w-3 h-3" />
                         <span>Kỷ lục</span>
@@ -1169,12 +1212,27 @@ export function GameConsoleHub({
                                     ? 'scale-100 opacity-100 shadow-2xs'
                                     : isTarget
                                       ? 'scale-105 opacity-100 ring-2 ring-[#6366F1]/50 animate-pulse'
-                                      : 'opacity-40 grayscale'
+                                      : 'opacity-45 grayscale dark:opacity-35'
                                 }`}
                                 style={{
-                                  backgroundColor: collected || isTarget ? tool.tileBg : '#F1F5F9',
-                                  borderColor: collected || isTarget ? tool.border : '#CBD5E1',
-                                  color: collected || isTarget ? tool.iconColor : '#94A3B8',
+                                  backgroundColor:
+                                    collected || isTarget
+                                      ? tool.tileBg
+                                      : resolvedTheme === 'dark'
+                                        ? '#1E293B'
+                                        : '#F1F5F9',
+                                  borderColor:
+                                    collected || isTarget
+                                      ? tool.border
+                                      : resolvedTheme === 'dark'
+                                        ? '#334155'
+                                        : '#CBD5E1',
+                                  color:
+                                    collected || isTarget
+                                      ? tool.iconColor
+                                      : resolvedTheme === 'dark'
+                                        ? '#64748B'
+                                        : '#94A3B8',
                                 }}
                               >
                                 <Icon className="w-4 h-4" strokeWidth={2.2} />
@@ -1233,7 +1291,7 @@ export function GameConsoleHub({
               {isDigital && (
                 <div
                   id="snake-meaning-card"
-                  className="scroll-mt-24 relative overflow-hidden w-full max-w-[790px] text-left rounded-3xl border-2 border-[#C7D2FE] shadow-[0_14px_38px_rgba(79,70,229,0.12)] animate-stagger"
+                  className="dm-snake-meaning scroll-mt-24 relative overflow-hidden w-full max-w-[790px] text-left rounded-3xl border-2 border-[#C7D2FE] shadow-[0_14px_38px_rgba(79,70,229,0.12)] animate-stagger"
                   style={
                     {
                       background:
@@ -1376,7 +1434,13 @@ export function GameConsoleHub({
                         return (
                           <div
                             key={pillar.step}
-                            className="group relative overflow-hidden rounded-2xl border-2 flex flex-col card-interactive animate-stagger"
+                            className={`group relative overflow-hidden rounded-2xl border-2 flex flex-col card-interactive animate-stagger ${
+                              pIdx === 0
+                                ? 'dm-card-indigo'
+                                : pIdx === 1
+                                  ? 'dm-card-pink'
+                                  : 'dm-card-emerald'
+                            }`}
                             style={
                               {
                                 background: pillar.bg,
@@ -1444,7 +1508,7 @@ export function GameConsoleHub({
         })() : showCover ? (
           /* WELCOME COVER SCREEN */
           <div
-            className="rounded-b-3xl min-h-[580px] flex items-center justify-center p-6 sm:p-10 animate-lcd-boot relative overflow-hidden"
+            className="dm-hero-cover rounded-b-3xl min-h-[580px] flex items-center justify-center p-6 sm:p-10 animate-lcd-boot relative overflow-hidden"
             style={{
               background:
                 'radial-gradient(ellipse 65% 55% at 18% 20%, rgba(186, 230, 253, 0.55) 0%, transparent 70%), radial-gradient(ellipse 60% 55% at 85% 82%, rgba(251, 207, 232, 0.5) 0%, transparent 70%), radial-gradient(ellipse 50% 45% at 80% 18%, rgba(221, 214, 254, 0.45) 0%, transparent 70%), #FFFFFF',
@@ -1492,11 +1556,13 @@ export function GameConsoleHub({
                     className="flex items-center justify-center gap-3.5 sm:gap-5 pb-3 border-b border-dashed border-[#E2E8F0] animate-stagger"
                     style={{ '--i': 0 } as CSSProperties}
                   >
-                    <img
-                      src="/assets/logos/vnu-transparent.png"
-                      alt="Logo Đại học Quốc gia Hà Nội (VNU)"
-                      className="h-9 sm:h-11 w-auto object-contain"
-                    />
+                    <span className="inline-flex items-center rounded-xl dark:bg-white/95 dark:px-2.5 dark:py-1.5 dark:shadow-sm transition-colors">
+                      <img
+                        src="/assets/logos/vnu-transparent.png"
+                        alt="Logo Đại học Quốc gia Hà Nội (VNU)"
+                        className="h-9 sm:h-11 w-auto object-contain"
+                      />
+                    </span>
                     <span aria-hidden="true" className="h-8 w-px bg-[#CBD5E1] shrink-0" />
                     <img
                       src="/assets/logos/ulis-original.png"
@@ -1623,7 +1689,7 @@ export function GameConsoleHub({
                       <div className="space-y-5">
                         {/* VIBRANT PASTEL HERO BANNER */}
                         <section
-                          className="relative overflow-hidden rounded-3xl border-2 border-[#C7D2FE] p-6 sm:p-7 animate-stagger"
+                          className="dm-hero-about relative overflow-hidden rounded-3xl border-2 border-[#C7D2FE] p-6 sm:p-7 animate-stagger"
                           style={
                             {
                               background:
@@ -1677,11 +1743,13 @@ export function GameConsoleHub({
                                   className="h-12 w-12 rounded-lg object-cover shadow-2xs"
                                 />
                                 <span aria-hidden="true" className="w-full h-px bg-[#E2E8F0]" />
-                                <img
-                                  src="/assets/logos/vnu-transparent.png"
-                                  alt="Logo VNU – ĐHQGHN"
-                                  className="h-6.5 w-auto object-contain"
-                                />
+                                <span className="inline-flex items-center rounded-md dark:bg-white/95 dark:px-1.5 dark:py-0.5 dark:shadow-xs transition-colors">
+                                  <img
+                                    src="/assets/logos/vnu-transparent.png"
+                                    alt="Logo VNU – ĐHQGHN"
+                                    className="h-6.5 w-auto object-contain"
+                                  />
+                                </span>
                               </div>
                               <span className="font-mono text-[10px] font-semibold text-[#4F46E5] whitespace-nowrap text-center leading-tight">
                                 VNU1001 QHF 1
@@ -1815,7 +1883,7 @@ export function GameConsoleHub({
                             <div className="grid grid-cols-1 xl:grid-cols-2 gap-3.5 pt-4 border-t border-dashed border-[#DCE4F7] items-stretch">
                               {/* Card 1: Định hướng chuyên môn */}
                               <div
-                                className="rounded-2xl border border-[#C7D2FE] p-4 flex flex-col justify-between gap-3"
+                                className="dm-card-indigo rounded-2xl border border-[#C7D2FE] p-4 flex flex-col justify-between gap-3"
                                 style={{
                                   background:
                                     'linear-gradient(150deg, #EEF2FF 0%, #F0F9FF 100%)',
@@ -1863,7 +1931,7 @@ export function GameConsoleHub({
 
                               {/* Card 2: Lĩnh vực quan tâm */}
                               <div
-                                className="rounded-2xl border border-[#FBCFE8] p-4 space-y-2.5 flex flex-col justify-between"
+                                className="dm-card-pink rounded-2xl border border-[#FBCFE8] p-4 space-y-2.5 flex flex-col justify-between"
                                 style={{
                                   background:
                                     'linear-gradient(150deg, #FDF2F8 0%, #F5F3FF 100%)',
@@ -1917,7 +1985,7 @@ export function GameConsoleHub({
                         {/* TWO COLOR-CODED GOAL CARDS */}
                         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-stretch">
                           <section
-                            className="rounded-2xl border border-[#BFDBFE] p-5 space-y-3.5 hover-lift animate-stagger"
+                            className="dm-card-sky rounded-2xl border border-[#BFDBFE] p-5 space-y-3.5 hover-lift animate-stagger"
                             style={
                               {
                                 background:
@@ -1947,7 +2015,7 @@ export function GameConsoleHub({
                           </section>
 
                           <section
-                            className="rounded-2xl border border-[#FBCFE8] p-5 space-y-3.5 hover-lift animate-stagger"
+                            className="dm-card-pink rounded-2xl border border-[#FBCFE8] p-5 space-y-3.5 hover-lift animate-stagger"
                             style={
                               {
                                 background:
@@ -2049,6 +2117,7 @@ export function GameConsoleHub({
                     {activePage === 'skills' && (
                       <SkillsOverview
                         data={data}
+                        resolvedTheme={resolvedTheme}
                         onOpenProjects={() => {
                           playBeep(soundEnabled, 'open');
                           onNavigate('projects');
@@ -2061,7 +2130,7 @@ export function GameConsoleHub({
                       <div className="space-y-5">
                         {/* VIBRANT PASTEL HERO BANNER */}
                         <section
-                          className="relative overflow-hidden rounded-3xl border-2 border-[#DDD6FE] p-5 sm:p-6 animate-stagger"
+                          className="dm-hero-projects relative overflow-hidden rounded-3xl border-2 border-[#DDD6FE] p-5 sm:p-6 animate-stagger"
                           style={
                             {
                               background:

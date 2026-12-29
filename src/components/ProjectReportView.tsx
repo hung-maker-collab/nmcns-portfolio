@@ -121,7 +121,7 @@ function ScientificHighlightCard({
 
       {/* Scientific Section Header */}
       <div
-        className="px-4 sm:px-6 py-4 border-b border-[#E2E8F0] flex items-start gap-3.5"
+        className="dm-section-head px-4 sm:px-6 py-4 border-b border-[#E2E8F0] flex items-start gap-3.5"
         style={{ backgroundColor: '#FAFCFF' }}
       >
         <div
@@ -537,11 +537,11 @@ export function ProjectReportView({
 
       {/* Editorial Pastel Report Hero */}
       <header
-        className="relative overflow-hidden rounded-3xl border-2 p-5 sm:p-7 animate-stagger"
+        className="dm-report-hero relative overflow-hidden rounded-3xl border-2 p-5 sm:p-7 animate-stagger"
         style={
           {
             borderColor: pal.border,
-            background: `radial-gradient(ellipse 68% 65% at 10% 10%, ${pal.softBg} 0%, transparent 65%), radial-gradient(ellipse 55% 60% at 96% 90%, ${pal.softBg} 0%, transparent 68%), #FFFFFF`,
+            background: `radial-gradient(ellipse 68% 65% at 10% 10%, ${pal.softBg} 0%, transparent 65%), radial-gradient(ellipse 55% 60% at 96% 90%, ${pal.softBg} 0%, transparent 68%), var(--report-hero-base, #FFFFFF)`,
             boxShadow: '0 10px 26px rgba(24, 28, 50, 0.06)',
             '--i': 0,
           } as CSSProperties
@@ -922,7 +922,7 @@ export function ProjectReportView({
                     className="group rounded-xl border border-[#DCE4F7] hover:border-[#3B5BFD] bg-[#FAFCFF] hover:bg-white p-3.5 flex items-center gap-3 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-xs"
                   >
                     <span
-                      className="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0"
+                      className="dm-kind-chip w-10 h-10 rounded-xl border flex items-center justify-center shrink-0"
                       style={{
                         backgroundColor: kindStyle.bg,
                         borderColor: kindStyle.border,
@@ -934,7 +934,7 @@ export function ProjectReportView({
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex items-center gap-2">
                         <span
-                          className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded border leading-none"
+                          className="dm-kind-chip font-mono text-[10px] font-bold px-1.5 py-0.5 rounded border leading-none"
                           style={{
                             backgroundColor: kindStyle.bg,
                             borderColor: kindStyle.border,
