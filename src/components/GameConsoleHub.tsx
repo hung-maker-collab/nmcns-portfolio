@@ -145,7 +145,7 @@ function SidebarToc({
   return (
     <div className="space-y-4">
       {/* Compact Profile Card */}
-      <div className="rounded-2xl bg-white border border-[#DCE4F7] p-4 text-center space-y-3">
+      <div className="rounded-2xl bg-white border border-[#DCE4F7] px-3.5 py-4 text-center space-y-3">
         <button
           type="button"
           onClick={() => {
@@ -161,7 +161,7 @@ function SidebarToc({
 
         <div className="space-y-0.5">
           <div className="text-[10.5px] font-mono text-[#64748B]">Sinh viên</div>
-          <div className="font-display text-[17px] font-bold text-[#181C32] leading-snug">
+          <div className="font-display text-[14.5px] font-bold text-[#181C32] leading-snug tracking-tight whitespace-nowrap">
             {profile.fullName}
           </div>
           <div className="font-mono text-[11px] font-semibold text-[#3B5BFD]">
@@ -1584,7 +1584,7 @@ export function GameConsoleHub({
               </div>
             ) : (
               /* TWO-COLUMN INNER PORTFOLIO LAYOUT */
-              <div className="grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] min-h-[620px] relative">
+              <div className="grid grid-cols-1 md:grid-cols-[258px_minmax(0,1fr)] min-h-[620px] relative">
                 {/* Mobile collapsible TOC */}
                 {mobileTocOpen && (
                   <div className="md:hidden bg-[#F2F6FF] border-b border-[#DCE4F7] p-4">
