@@ -46,67 +46,74 @@ export function Navbar({
 
   return (
     <header className="no-print sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-[#DCE4F7]">
-      <div className="max-w-[1220px] mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-6 sm:gap-8">
-        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-          <button
-            type="button"
-            onClick={() => {
-              playBeep(soundEnabled, 'select');
-              onShowCover();
-            }}
-            className="font-display text-lg sm:text-xl font-bold tracking-wide y2k-gradient-text whitespace-nowrap shrink-0 cursor-pointer transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
-          >
-            Digital Portfolio
-          </button>
+      <div className="max-w-[1220px] mx-auto px-4 sm:px-6">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between md:h-15 md:gap-8">
+          {/* Brand + University Logos Row */}
+          <div className="h-12 md:h-auto flex items-center justify-between md:justify-start gap-3 sm:gap-4 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                playBeep(soundEnabled, 'select');
+                onShowCover();
+              }}
+              className="font-display text-lg sm:text-xl font-bold tracking-wide y2k-gradient-text whitespace-nowrap shrink-0 cursor-pointer transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
+            >
+              Digital Portfolio
+            </button>
 
-          <span aria-hidden="true" className="h-6 w-px bg-[#CBD5E1] shrink-0" />
+            <span aria-hidden="true" className="hidden md:block h-6 w-px bg-[#CBD5E1] shrink-0" />
 
-          <button
-            type="button"
-            onClick={() => {
-              playBeep(soundEnabled, 'select');
-              onShowCover();
-            }}
-            aria-label="Trường Đại học Ngoại ngữ – ĐHQGHN"
-            className="flex items-center gap-2.5 shrink-0 cursor-pointer transition-transform duration-200 hover:scale-[1.04]"
+            <button
+              type="button"
+              onClick={() => {
+                playBeep(soundEnabled, 'select');
+                onShowCover();
+              }}
+              aria-label="Trường Đại học Ngoại ngữ – ĐHQGHN"
+              className="flex items-center gap-2 sm:gap-2.5 shrink-0 cursor-pointer transition-transform duration-200 hover:scale-[1.04]"
+            >
+              <img
+                src="/assets/logos/ulis-original.png"
+                alt="Logo Trường Đại học Ngoại ngữ (ULIS)"
+                className="h-7 sm:h-8 w-7 sm:w-8 rounded-md object-cover shadow-2xs"
+              />
+              <img
+                src="/assets/logos/vnu-transparent.png"
+                alt="Logo Đại học Quốc gia Hà Nội (VNU)"
+                className="h-5.5 sm:h-6.5 w-auto object-contain"
+              />
+            </button>
+          </div>
+
+          {/* Primary Navigation Links */}
+          <nav
+            aria-label="Điều hướng chính"
+            className="flex items-center justify-center md:justify-end gap-6 sm:gap-8 py-2 md:py-0 border-t border-[#EEF2FF] md:border-t-0 shrink-0"
           >
-            <img
-              src="/assets/logos/ulis-original.png"
-              alt="Logo Trường Đại học Ngoại ngữ (ULIS)"
-              className="h-7 sm:h-8 w-7 sm:w-8 rounded-md object-cover shadow-2xs"
-            />
-            <img
-              src="/assets/logos/vnu-transparent.png"
-              alt="Logo Đại học Quốc gia Hà Nội (VNU)"
-              className="hidden sm:block h-6.5 w-auto object-contain"
-            />
-          </button>
+            {NAV_ITEMS.map((item) => {
+              const isActive =
+                !showCover &&
+                (activePage === item.id || (item.id === 'about' && activePage === 'skills'));
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    playBeep(soundEnabled, 'select');
+                    onNavigate(item.id);
+                  }}
+                  className={`text-[13px] sm:text-sm font-semibold pb-1 border-b-[2.5px] transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap shrink-0 cursor-pointer ${
+                    isActive
+                      ? 'text-[#3B5BFD] border-[#3B5BFD]'
+                      : 'text-[#525D7A] border-transparent hover:text-[#181C32] hover:border-[#CBD5E1]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
         </div>
-
-        <nav aria-label="Điều hướng chính" className="flex items-center gap-4 sm:gap-8">
-          {NAV_ITEMS.map((item) => {
-            const isActive =
-              !showCover &&
-              (activePage === item.id || (item.id === 'about' && activePage === 'skills'));
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  playBeep(soundEnabled, 'select');
-                  onNavigate(item.id);
-                }}
-                className={`text-sm font-semibold pb-1 border-b-[2.5px] transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap shrink-0 cursor-pointer ${
-                  isActive
-                    ? 'text-[#3B5BFD] border-[#3B5BFD]'
-                    : 'text-[#525D7A] border-transparent hover:text-[#181C32] hover:border-[#CBD5E1]'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
       </div>
 
       {/* Subtle Animated Scroll Progress Indicator */}
