@@ -25,64 +25,99 @@ export function sanitizeHttpUrl(raw: string): string | null {
 
 let audioCtx: AudioContext | null = null;
 
+function getAudioContext(): AudioContext | null {
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!audioCtx || audioCtx.state === 'closed') {
+      audioCtx = new AudioCtx();
+    }
+    return audioCtx;
+  } catch {
+    return null;
+  }
+}
+
+export function unlockAudio(): void {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  if (ctx.state !== 'running') {
+    ctx.resume().catch(() => {});
+  }
+}
+
+function scheduleTone(
+  ctx: AudioContext,
+  type: 'select' | 'open' | 'back' | 'score'
+): void {
+  const now = ctx.currentTime + 0.004;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'square';
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  if (type === 'select') {
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(760, now + 0.055);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.11, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+    osc.start(now);
+    osc.stop(now + 0.09);
+  } else if (type === 'open') {
+    osc.frequency.setValueAtTime(440, now);
+    osc.frequency.setValueAtTime(660, now + 0.05);
+    osc.frequency.setValueAtTime(880, now + 0.1);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.12, now + 0.008);
+    gain.gain.setValueAtTime(0.11, now + 0.1);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  } else if (type === 'score') {
+    osc.frequency.setValueAtTime(587.33, now);
+    osc.frequency.setValueAtTime(880, now + 0.045);
+    osc.frequency.setValueAtTime(1174.66, now + 0.09);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.13, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
+    osc.start(now);
+    osc.stop(now + 0.18);
+  } else {
+    osc.frequency.setValueAtTime(420, now);
+    osc.frequency.exponentialRampToValueAtTime(220, now + 0.08);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.1, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+    osc.start(now);
+    osc.stop(now + 0.11);
+  }
+}
+
 export function playBeep(
   enabled: boolean,
   type: 'select' | 'open' | 'back' | 'score' = 'select'
 ): void {
   if (!enabled) return;
   try {
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    if (!audioCtx) {
-      audioCtx = new AudioCtx();
-    }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
-    }
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'square';
+    const ctx = getAudioContext();
+    if (!ctx) return;
 
-    if (type === 'select') {
-      osc.frequency.setValueAtTime(520, now);
-      osc.frequency.exponentialRampToValueAtTime(720, now + 0.05);
-      gain.gain.setValueAtTime(0.035, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.08);
-    } else if (type === 'open') {
-      osc.frequency.setValueAtTime(440, now);
-      osc.frequency.setValueAtTime(660, now + 0.05);
-      osc.frequency.setValueAtTime(880, now + 0.1);
-      gain.gain.setValueAtTime(0.04, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.18);
-    } else if (type === 'score') {
-      osc.frequency.setValueAtTime(587, now);
-      osc.frequency.setValueAtTime(880, now + 0.04);
-      gain.gain.setValueAtTime(0.035, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.13);
+    if (ctx.state === 'running') {
+      scheduleTone(ctx, type);
     } else {
-      osc.frequency.setValueAtTime(400, now);
-      osc.frequency.exponentialRampToValueAtTime(240, now + 0.07);
-      gain.gain.setValueAtTime(0.03, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.09);
+      // Wait for browser to unlock/resume AudioContext before scheduling short tone
+      ctx
+        .resume()
+        .then(() => {
+          if (ctx.state === 'running') {
+            scheduleTone(ctx, type);
+          }
+        })
+        .catch(() => {});
     }
   } catch {
     // ignore audio errors

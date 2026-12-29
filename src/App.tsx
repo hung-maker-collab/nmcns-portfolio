@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Download, Loader2, Volume2, VolumeX } from 'lucide-react';
 import { GameConsoleHub } from './components/GameConsoleHub';
@@ -8,7 +8,7 @@ import { PrintDocument } from './components/PrintDocument';
 import { DEFAULT_PORTFOLIO } from './data/defaultPortfolio';
 import type { PageId } from './types/portfolio';
 import { exportContainerToPdf } from './utils/exportPortfolioPdf';
-import { playBeep } from './utils/storage';
+import { playBeep, unlockAudio } from './utils/storage';
 
 export default function App() {
   const data = DEFAULT_PORTFOLIO;
@@ -25,6 +25,20 @@ export default function App() {
     caption: string;
     alt: string;
   } | null>(null);
+
+  useEffect(() => {
+    const handleUnlock = () => {
+      if (soundEnabled) unlockAudio();
+    };
+    window.addEventListener('pointerdown', handleUnlock, { passive: true });
+    window.addEventListener('touchstart', handleUnlock, { passive: true });
+    window.addEventListener('keydown', handleUnlock, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', handleUnlock);
+      window.removeEventListener('touchstart', handleUnlock);
+      window.removeEventListener('keydown', handleUnlock);
+    };
+  }, [soundEnabled]);
 
   const handleNavigate = (page: PageId) => {
     setShowCover(false);
