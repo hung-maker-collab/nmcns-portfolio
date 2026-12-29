@@ -157,10 +157,12 @@ function CountUpNumber({ target, duration = 680 }: { target: number; duration?: 
 }
 
 function HexRadarChart() {
-  const size = 310;
-  const cx = size / 2;
-  const cy = size / 2;
-  const maxR = 88;
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const width = 430;
+  const height = 310;
+  const cx = width / 2;
+  const cy = height / 2;
+  const maxR = 86;
   const total = RADAR_AXES.length;
   const levels = [0.25, 0.5, 0.75, 1];
 
@@ -168,113 +170,160 @@ function HexRadarChart() {
     polarPoint(cx, cy, maxR * axis.score, idx, total)
   );
   const dataPolygon = dataPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const activeAxis = hoveredIdx !== null ? RADAR_AXES[hoveredIdx] : null;
 
   return (
-    <svg
-      viewBox={`0 0 ${size} ${size}`}
-      className="w-full max-w-[300px] h-auto mx-auto select-none"
-      role="img"
-      aria-label="Biểu đồ radar năng lực số qua các bài tập"
-    >
-      <defs>
-        <linearGradient id="radarFillGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#3B5BFD" stopOpacity="0.34" />
-          <stop offset="55%" stopColor="#8B5CF6" stopOpacity="0.28" />
-          <stop offset="100%" stopColor="#EC4899" stopOpacity="0.3" />
-        </linearGradient>
-        <linearGradient id="radarStrokeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#3B5BFD" />
-          <stop offset="55%" stopColor="#7C3AED" />
-          <stop offset="100%" stopColor="#EC4899" />
-        </linearGradient>
-      </defs>
+    <div className="w-full flex flex-col items-center gap-1.5">
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="w-full max-w-[420px] h-auto mx-auto select-none overflow-visible"
+        role="img"
+        aria-label="Biểu đồ radar năng lực số qua các bài tập"
+        onMouseLeave={() => setHoveredIdx(null)}
+      >
+        <defs>
+          <linearGradient id="radarFillGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#3B5BFD" stopOpacity="0.34" />
+            <stop offset="55%" stopColor="#8B5CF6" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#EC4899" stopOpacity="0.3" />
+          </linearGradient>
+          <linearGradient id="radarStrokeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#3B5BFD" />
+            <stop offset="55%" stopColor="#7C3AED" />
+            <stop offset="100%" stopColor="#EC4899" />
+          </linearGradient>
+        </defs>
 
-      {/* Concentric Hex Rings */}
-      {levels.map((level) => {
-        const pts = RADAR_AXES.map((_, idx) => {
-          const p = polarPoint(cx, cy, maxR * level, idx, total);
-          return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
-        }).join(' ');
-        return (
-          <polygon
-            key={level}
-            points={pts}
-            fill={level === 1 ? '#F5F7FF' : level === 0.5 ? '#EEF2FF' : 'none'}
-            fillOpacity={level === 0.5 ? 0.5 : 1}
-            stroke={level === 1 ? '#A5B4FC' : '#CBD5E1'}
-            strokeWidth={level === 1 ? 1.4 : 0.9}
-            strokeDasharray={level === 0.75 || level === 0.25 ? '3 3' : undefined}
-          />
-        );
-      })}
+        {/* Concentric Hex Rings (rippling outward) */}
+        {levels.map((level, levelIdx) => {
+          const pts = RADAR_AXES.map((_, idx) => {
+            const p = polarPoint(cx, cy, maxR * level, idx, total);
+            return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+          }).join(' ');
+          return (
+            <polygon
+              key={level}
+              points={pts}
+              fill={level === 1 ? '#F5F7FF' : level === 0.5 ? '#EEF2FF' : 'none'}
+              fillOpacity={level === 0.5 ? 0.5 : 1}
+              stroke={level === 1 ? '#A5B4FC' : '#CBD5E1'}
+              strokeWidth={level === 1 ? 1.4 : 0.9}
+              strokeDasharray={level === 0.75 || level === 0.25 ? '3 3' : undefined}
+              className="animate-radar-ring"
+              style={{ '--i': levelIdx } as CSSProperties}
+            />
+          );
+        })}
 
-      {/* Radial Axes */}
-      {RADAR_AXES.map((axis, idx) => {
-        const outer = polarPoint(cx, cy, maxR, idx, total);
-        return (
-          <line
-            key={axis.label.join(' ')}
-            x1={cx}
-            y1={cy}
-            x2={outer.x}
-            y2={outer.y}
-            stroke="#CBD5E1"
-            strokeWidth={0.9}
-          />
-        );
-      })}
+        {/* Radial Axes (drawing outward from center) */}
+        {RADAR_AXES.map((axis, idx) => {
+          const outer = polarPoint(cx, cy, maxR, idx, total);
+          const isHovered = hoveredIdx === idx;
+          return (
+            <line
+              key={axis.label.join(' ')}
+              x1={cx}
+              y1={cy}
+              x2={outer.x}
+              y2={outer.y}
+              stroke={isHovered ? '#4F46E5' : '#CBD5E1'}
+              strokeWidth={isHovered ? 1.8 : 0.9}
+              className="animate-radar-axis transition-colors duration-150"
+              style={{ '--i': idx } as CSSProperties}
+            />
+          );
+        })}
 
-      {/* Animated Filled Competency Polygon */}
-      <polygon
-        points={dataPolygon}
-        fill="url(#radarFillGrad)"
-        stroke="url(#radarStrokeGrad)"
-        strokeWidth={2.4}
-        strokeLinejoin="round"
-        className="animate-radar-poly"
-      />
-
-      {/* Animated Data Dots */}
-      {dataPoints.map((pt, idx) => (
-        <circle
-          key={RADAR_AXES[idx].label.join('-')}
-          cx={pt.x}
-          cy={pt.y}
-          r={4.8}
-          fill="#FFFFFF"
-          stroke={idx % 2 === 0 ? '#4F46E5' : '#EC4899'}
-          strokeWidth={2.5}
-          className="animate-radar-dot"
-          style={{ '--i': idx } as CSSProperties}
+        {/* Animated Breathing Competency Polygon */}
+        <polygon
+          points={dataPolygon}
+          fill="url(#radarFillGrad)"
+          stroke="url(#radarStrokeGrad)"
+          strokeWidth={2.4}
+          strokeLinejoin="round"
+          className="animate-radar-poly"
         />
-      ))}
 
-      {/* Axis Labels */}
-      {RADAR_AXES.map((axis, idx) => {
-        const lp = polarPoint(cx, cy, maxR + 28, idx, total);
-        const anchor =
-          idx === 0 || idx === 3 ? 'middle' : idx === 1 || idx === 2 ? 'start' : 'end';
-        const dyStart = idx === 0 ? -8 : idx === 3 ? 6 : -2;
-        return (
-          <text
-            key={`label-${idx}`}
-            x={lp.x}
-            y={lp.y + dyStart}
-            textAnchor={anchor}
-            fill="#334155"
-            fontSize="11"
-            fontFamily="Be Vietnam Pro, system-ui, sans-serif"
-            fontWeight="600"
-          >
-            {axis.label.map((line, lineIdx) => (
-              <tspan key={lineIdx} x={lp.x} dy={lineIdx === 0 ? 0 : 13}>
-                {line}
-              </tspan>
-            ))}
-          </text>
-        );
-      })}
-    </svg>
+        {/* Animated Data Dots + Soft Expanding Ripple Halos */}
+        {dataPoints.map((pt, idx) => {
+          const strokeColor = idx % 2 === 0 ? '#4F46E5' : '#EC4899';
+          const isHovered = hoveredIdx === idx;
+          return (
+            <g
+              key={RADAR_AXES[idx].label.join('-')}
+              className="cursor-pointer"
+              onMouseEnter={() => setHoveredIdx(idx)}
+            >
+              <circle
+                cx={pt.x}
+                cy={pt.y}
+                r={5.2}
+                fill={strokeColor}
+                className="animate-radar-halo pointer-events-none"
+                style={{ '--i': idx } as CSSProperties}
+              />
+              <circle
+                cx={pt.x}
+                cy={pt.y}
+                r={isHovered ? 6.4 : 4.8}
+                fill="#FFFFFF"
+                stroke={strokeColor}
+                strokeWidth={isHovered ? 3 : 2.5}
+                className="animate-radar-dot transition-all duration-150"
+                style={{ '--i': idx } as CSSProperties}
+              />
+            </g>
+          );
+        })}
+
+        {/* Axis Labels (staggered smooth entrance + hover highlight) */}
+        {RADAR_AXES.map((axis, idx) => {
+          const lp = polarPoint(cx, cy, maxR + 24, idx, total);
+          const anchor =
+            idx === 0 || idx === 3 ? 'middle' : idx === 1 || idx === 2 ? 'start' : 'end';
+          const dyStart = idx === 0 ? -12 : idx === 3 ? 6 : -4;
+          const isHovered = hoveredIdx === idx;
+          return (
+            <text
+              key={`label-${idx}`}
+              x={lp.x}
+              y={lp.y + dyStart}
+              textAnchor={anchor}
+              fill={isHovered ? '#4338CA' : '#334155'}
+              fontSize={isHovered ? '12' : '11.5'}
+              fontFamily="Be Vietnam Pro, system-ui, sans-serif"
+              fontWeight={isHovered ? '700' : '600'}
+              className="animate-radar-label cursor-pointer transition-colors duration-150"
+              style={{ '--i': idx } as CSSProperties}
+              onMouseEnter={() => setHoveredIdx(idx)}
+            >
+              {axis.label.map((line, lineIdx) => (
+                <tspan key={lineIdx} x={lp.x} dy={lineIdx === 0 ? 0 : 14}>
+                  {line}
+                </tspan>
+              ))}
+            </text>
+          );
+        })}
+      </svg>
+
+      {/* Subtle Live Hover Readout */}
+      <div className="h-6 flex items-center justify-center">
+        {activeAxis ? (
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EEF2FF] border border-[#C7D2FE] text-[11px] font-semibold text-[#4338CA] animate-lcd-boot">
+            <span>{activeAxis.label.join(' ')}</span>
+            <span className="text-[#94A3B8]">·</span>
+            <span className="font-mono font-bold text-[#DB2777] tabular-nums">
+              {Math.round(activeAxis.score * 100)}%
+            </span>
+          </div>
+        ) : (
+          <span className="text-[11px] text-[#94A3B8]">
+            Rê chuột vào từng đỉnh hoặc nhãn để xem mức độ tự đánh giá
+          </span>
+        )}
+      </div>
+    </div>
   );
 }
 

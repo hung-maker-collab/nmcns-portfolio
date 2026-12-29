@@ -283,11 +283,71 @@
 @keyframes radar-grow {
   0% {
     opacity: 0;
-    transform: scale(0.18);
+    transform: scale(0.16);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1.03);
   }
   100% {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@keyframes radar-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.94;
+  }
+  50% {
+    transform: scale(1.028);
+    opacity: 1;
+  }
+}
+
+@keyframes radar-ring-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes radar-axis-draw {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes radar-halo {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(2.45);
+    opacity: 0;
+  }
+}
+
+@keyframes radar-label-in {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -356,17 +416,44 @@
   animation-delay: calc(var(--i, 0) * 55ms);
 }
 
+.animate-radar-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-ring-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 75ms);
+}
+
+.animate-radar-axis {
+  stroke-dasharray: 100;
+  animation: radar-axis-draw 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(120ms + var(--i, 0) * 45ms);
+}
+
 .animate-radar-poly {
   transform-box: fill-box;
   transform-origin: center;
-  animation: radar-grow 760ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  animation: radar-grow 820ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both,
+    radar-breathe 3.8s ease-in-out 1050ms infinite;
+  will-change: transform, opacity;
 }
 
 .animate-radar-dot {
   transform-box: fill-box;
   transform-origin: center;
-  animation: dot-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  animation-delay: calc(360ms + var(--i, 0) * 70ms);
+  animation: dot-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(420ms + var(--i, 0) * 75ms);
+}
+
+.animate-radar-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-halo 2.6s ease-out infinite;
+  animation-delay: calc(950ms + var(--i, 0) * 320ms);
+}
+
+.animate-radar-label {
+  animation: radar-label-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(360ms + var(--i, 0) * 65ms);
 }
 
 .animate-bar-fill {

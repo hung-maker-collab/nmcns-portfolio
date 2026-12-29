@@ -4,6 +4,7 @@ import {
   Award,
   CheckCircle2,
   Compass,
+  Gamepad2,
   HeartHandshake,
   Lightbulb,
   Rocket,
@@ -64,11 +65,13 @@ export function ReflectionOverview({
   soundEnabled,
   onSelectProject,
   onOpenProjects,
+  onOpenSnake,
 }: {
   data: PortfolioData;
   soundEnabled: boolean;
   onSelectProject: (id: string) => void;
   onOpenProjects: () => void;
+  onOpenSnake: (theme: 'classic' | 'digital') => void;
 }) {
   const { profile, projects, reflection } = data;
 
@@ -528,6 +531,79 @@ export function ReflectionOverview({
         <p className="text-xs sm:text-[13px] text-[#047857]">
           Kính chúc thầy cô luôn mạnh khỏe và công tác tốt ạ!
         </p>
+      </section>
+
+      {/* 8. SNAKE GAME INVITATION CARD FOR INSTRUCTORS */}
+      <section
+        className="relative overflow-hidden rounded-2xl border-2 border-[#C7D2FE] shadow-[0_10px_28px_rgba(79,70,229,0.08)] hover-lift animate-stagger"
+        style={
+          {
+            background:
+              'radial-gradient(ellipse 60% 75% at 10% 20%, rgba(186, 230, 253, 0.55) 0%, transparent 65%), radial-gradient(ellipse 60% 75% at 92% 85%, rgba(251, 207, 232, 0.55) 0%, transparent 65%), #FFFFFF',
+            '--i': 10,
+          } as CSSProperties
+        }
+      >
+        <div
+          aria-hidden="true"
+          className="h-1 w-full animate-gradient-bar"
+          style={{
+            background:
+              'linear-gradient(90deg, #3B5BFD 0%, #8B5CF6 35%, #EC4899 70%, #3B5BFD 100%)',
+          }}
+        />
+        <Sparkles
+          aria-hidden="true"
+          className="w-4 h-4 text-[#EC4899] absolute top-4 right-5 animate-sparkle pointer-events-none"
+        />
+
+        <div className="p-5 flex flex-col md:flex-row items-center md:items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3.5 text-center sm:text-left min-w-0">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#3B5BFD] via-[#7C3AED] to-[#EC4899] text-white border-2 border-[#181C32] shadow-[3px_3px_0_#181C32] flex items-center justify-center shrink-0 animate-badge-float">
+              <Gamepad2 className="w-6 h-6" strokeWidth={2.2} />
+            </div>
+            <div className="space-y-1 min-w-0">
+              <div className="inline-flex items-center gap-1.5 text-[10.5px] font-mono font-bold uppercase tracking-wide text-[#4F46E5]">
+                <Sparkles className="w-3 h-3 text-[#EC4899]" />
+                <span>Góc trải nghiệm nhỏ</span>
+              </div>
+              <h2 className="font-display text-base sm:text-lg font-bold text-[#181C32] leading-snug">
+                Kính mời quý thầy cô trải nghiệm trò chơi Rắn săn mồi
+              </h2>
+              <p className="text-[12.5px] sm:text-[13px] text-[#475569] leading-relaxed max-w-[54ch]">
+                Trước khi khép lại Portfolio, em kính mời quý thầy cô thư giãn đôi chút với trò
+                chơi mô phỏng hành trình em tiếp thu 15 công cụ số và AI qua từng bài học trong
+                học kỳ ạ.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                playBeep(soundEnabled, 'open');
+                onOpenSnake('digital');
+              }}
+              className="pixel-btn-primary px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer group whitespace-nowrap"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Chơi theme Công nghệ số</span>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                playBeep(soundEnabled, 'select');
+                onOpenSnake('classic');
+              }}
+              className="pixel-btn-secondary px-3.5 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <Gamepad2 className="w-3.5 h-3.5 text-[#059669]" />
+              <span>Bản Classic</span>
+            </button>
+          </div>
+        </div>
       </section>
     </div>
   );

@@ -969,90 +969,210 @@ export function GameConsoleHub({
               {isDigital && (
                 <div
                   id="snake-meaning-card"
-                  className="scroll-mt-24 w-full max-w-[760px] text-left rounded-2xl border border-[#C7D2FE] p-4 sm:p-5 space-y-3.5 shadow-[0_8px_22px_rgba(79,70,229,0.06)] animate-stagger"
+                  className="scroll-mt-24 relative overflow-hidden w-full max-w-[790px] text-left rounded-3xl border-2 border-[#C7D2FE] shadow-[0_14px_38px_rgba(79,70,229,0.12)] animate-stagger"
                   style={
                     {
                       background:
-                        'linear-gradient(145deg, #F5F7FF 0%, #FFFFFF 52%, #FDF2F8 100%)',
+                        'radial-gradient(ellipse 65% 60% at 8% 12%, rgba(186, 230, 253, 0.62) 0%, transparent 65%), radial-gradient(ellipse 60% 60% at 92% 88%, rgba(251, 207, 232, 0.62) 0%, transparent 65%), radial-gradient(ellipse 48% 45% at 78% 18%, rgba(167, 243, 208, 0.5) 0%, transparent 68%), #FFFFFF',
                       '--i': 1,
                     } as CSSProperties
                   }
                 >
-                  <div className="flex items-start gap-3">
-                    <span className="w-8 h-8 rounded-xl bg-white border border-[#C7D2FE] text-[#4F46E5] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
-                      <Sparkles className="w-4 h-4" strokeWidth={2.2} />
-                    </span>
-                    <div className="space-y-1 min-w-0">
-                      <h3 className="font-display text-[15px] sm:text-base font-bold text-[#181C32] leading-snug">
-                        Vì sao có trò chơi Rắn săn mồi &amp; theme Công nghệ số?
-                      </h3>
-                      <p className="text-[12.5px] sm:text-[13px] text-[#475569] leading-relaxed">
-                        Trò chơi này không chỉ để tạo một góc thư giãn nhỏ trong Portfolio, mà
-                        còn là cách em mô phỏng trực quan{' '}
-                        <span className="font-semibold text-[#312E81]">
-                          quá trình tiếp nhận và tích lũy những gì em đã học
-                        </span>{' '}
-                        xuyên suốt học phần{' '}
-                        <span className="font-semibold text-[#4F46E5]">
-                          VNU1001 QHF 1 (Nhóm 17)
-                        </span>
-                        .
+                  {/* Animated Gradient Top Strip */}
+                  <div
+                    aria-hidden="true"
+                    className="h-1.5 w-full animate-gradient-bar"
+                    style={{
+                      background:
+                        'linear-gradient(90deg, #3B5BFD 0%, #8B5CF6 28%, #EC4899 56%, #10B981 80%, #3B5BFD 100%)',
+                    }}
+                  />
+
+                  {/* Soft Drifting Ambient Orbs */}
+                  <span
+                    aria-hidden="true"
+                    className="w-36 h-36 rounded-full bg-[#BAE6FD]/45 blur-2xl absolute -top-8 -left-8 animate-orb-drift pointer-events-none"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="w-40 h-40 rounded-full bg-[#FBCFE8]/45 blur-2xl absolute -bottom-10 -right-8 animate-orb-drift-slow pointer-events-none"
+                  />
+
+                  {/* Twinkling Sparkles */}
+                  <Sparkles
+                    aria-hidden="true"
+                    className="w-4 h-4 text-[#EC4899] absolute top-6 right-7 animate-sparkle pointer-events-none"
+                    style={{ animationDelay: '0.2s' }}
+                  />
+                  <Sparkles
+                    aria-hidden="true"
+                    className="w-3.5 h-3.5 text-[#3B5BFD] absolute bottom-8 left-7 animate-sparkle pointer-events-none"
+                    style={{ animationDelay: '1.2s' }}
+                  />
+
+                  <div className="relative z-10 p-5 sm:p-6 space-y-5">
+                    {/* Header Row */}
+                    <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3.5 text-center sm:text-left">
+                      <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#3B5BFD] via-[#7C3AED] to-[#EC4899] text-white border-2 border-[#181C32] shadow-[3px_3px_0_#181C32] flex items-center justify-center shrink-0 animate-badge-float">
+                        <Sparkles className="w-5.5 h-5.5" strokeWidth={2.2} />
+                      </span>
+                      <div className="space-y-1.5 min-w-0">
+                        <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#4F46E5]">
+                          <span>Ý tưởng thiết kế · Học qua trải nghiệm</span>
+                        </div>
+                        <h3 className="font-display text-lg sm:text-[21px] font-bold y2k-gradient-text leading-snug">
+                          Vì sao có trò chơi Rắn săn mồi &amp; theme Công nghệ số?
+                        </h3>
+                        <p className="text-[13px] sm:text-[13.5px] text-[#334155] leading-relaxed">
+                          Trò chơi này không chỉ là góc thư giãn nhỏ trong Portfolio, mà là cách em
+                          mô phỏng sinh động{' '}
+                          <span className="font-bold text-[#312E81]">
+                            quá trình tiếp nhận và tích lũy những gì em đã học
+                          </span>{' '}
+                          xuyên suốt học phần{' '}
+                          <span className="font-bold text-[#4F46E5]">
+                            VNU1001 QHF 1 (Nhóm 17)
+                          </span>
+                          .
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Visual Metaphor Flow Strip */}
+                    <div className="rounded-2xl bg-white/85 backdrop-blur-xs border border-[#DCE4F7] px-3.5 py-2.5 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[11.5px] font-semibold shadow-2xs">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#EEF2FF] text-[#4338CA] border border-[#C7D2FE]">
+                        <Target className="w-3.5 h-3.5" />
+                        <span>Ăn biểu tượng = Tiếp thu</span>
+                      </span>
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="w-4 h-4 text-[#818CF8] animate-pulse hidden sm:inline"
+                      />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#FDF2F8] text-[#BE185D] border border-[#FBCFE8]">
+                        <GraduationCap className="w-3.5 h-3.5" />
+                        <span>Dài dần = Tích lũy</span>
+                      </span>
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="w-4 h-4 text-[#F472B6] animate-pulse hidden sm:inline"
+                      />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
+                        <Compass className="w-3.5 h-3.5" />
+                        <span>Điều khiển khéo = Làm chủ AI</span>
+                      </span>
+                    </div>
+
+                    {/* 3 Animated Interactive Pillar Cards */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-stretch">
+                      {[
+                        {
+                          step: '01',
+                          tag: 'Học mới',
+                          title: 'Mỗi biểu tượng là một bài học',
+                          desc: 'Mỗi lần rắn ăn một biểu tượng công cụ số giống như một lần em làm quen, thử nghiệm và từng bước tiếp thu kiến thức mới.',
+                          icon: Target,
+                          bg: 'linear-gradient(155deg, #EEF2FF 0%, #FFFFFF 65%, #F0F9FF 100%)',
+                          border: '#A5B4FC',
+                          accent: 'linear-gradient(90deg, #3B5BFD 0%, #6366F1 100%)',
+                          iconBg: '#FFFFFF',
+                          iconColor: '#4338CA',
+                          tagBg: '#E0E7FF',
+                          tagColor: '#3730A3',
+                        },
+                        {
+                          step: '02',
+                          tag: 'Kết nối',
+                          title: 'Thân rắn dài dần là hành trang',
+                          desc: 'Từng công cụ không tách rời nhau mà nối tiếp, bổ trợ thành chuỗi năng lực số và kỹ năng học thuật ngày càng vững chắc hơn.',
+                          icon: GraduationCap,
+                          bg: 'linear-gradient(155deg, #FDF2F8 0%, #FFFFFF 65%, #F5F3FF 100%)',
+                          border: '#F9A8D4',
+                          accent: 'linear-gradient(90deg, #EC4899 0%, #8B5CF6 100%)',
+                          iconBg: '#FFFFFF',
+                          iconColor: '#DB2777',
+                          tagBg: '#FCE7F3',
+                          tagColor: '#9D174D',
+                        },
+                        {
+                          step: '03',
+                          tag: 'Kiểm chứng',
+                          title: 'Điều khiển khéo là làm chủ AI',
+                          desc: 'Càng đi xa càng cần quan sát và chọn hướng cẩn thận — cũng như khi dùng AI, em luôn cần kiểm chứng, tỉnh táo và giữ liêm chính học thuật.',
+                          icon: Compass,
+                          bg: 'linear-gradient(155deg, #ECFDF5 0%, #FFFFFF 65%, #F0FDFA 100%)',
+                          border: '#6EE7B7',
+                          accent: 'linear-gradient(90deg, #10B981 0%, #0EA5E9 100%)',
+                          iconBg: '#FFFFFF',
+                          iconColor: '#059669',
+                          tagBg: '#D1FAE5',
+                          tagColor: '#065F46',
+                        },
+                      ].map((pillar, pIdx) => {
+                        const PillarIcon = pillar.icon;
+                        return (
+                          <div
+                            key={pillar.step}
+                            className="group relative overflow-hidden rounded-2xl border-2 flex flex-col card-interactive animate-stagger"
+                            style={
+                              {
+                                background: pillar.bg,
+                                borderColor: pillar.border,
+                                '--i': pIdx + 2,
+                              } as CSSProperties
+                            }
+                          >
+                            <div
+                              aria-hidden="true"
+                              className="h-1 w-full animate-gradient-bar"
+                              style={{ background: pillar.accent }}
+                            />
+                            <div className="p-4 flex-1 flex flex-col gap-2.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 shadow-2xs transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6"
+                                  style={{
+                                    backgroundColor: pillar.iconBg,
+                                    borderColor: pillar.border,
+                                    color: pillar.iconColor,
+                                  }}
+                                >
+                                  <PillarIcon className="w-[18px] h-[18px]" strokeWidth={2.2} />
+                                </span>
+                                <span
+                                  className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md tabular-nums"
+                                  style={{
+                                    backgroundColor: pillar.tagBg,
+                                    color: pillar.tagColor,
+                                  }}
+                                >
+                                  {pillar.step} · {pillar.tag}
+                                </span>
+                              </div>
+
+                              <h4 className="font-display text-[13.5px] font-bold text-[#181C32] leading-snug">
+                                {pillar.title}
+                              </h4>
+                              <p className="text-[12px] text-[#475569] leading-relaxed flex-1">
+                                {pillar.desc}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Warm Closing Note */}
+                    <div className="rounded-2xl bg-white/88 border border-dashed border-[#C7D2FE] px-4 py-3 flex items-start gap-2.5">
+                      <span className="w-7 h-7 rounded-full bg-[#FDF2F8] border border-[#FBCFE8] text-[#DB2777] flex items-center justify-center shrink-0 mt-0.5 animate-glow-breathe">
+                        <Heart className="w-3.5 h-3.5" strokeWidth={2.2} />
+                      </span>
+                      <p className="text-[12px] sm:text-[12.5px] text-[#475569] leading-relaxed">
+                        Thay vì chỉ liệt kê công cụ bằng chữ, em mong góc nhỏ này mang lại cảm giác
+                        nhẹ nhàng, gần gũi để thầy cô nhìn thấy hành trình học hỏi tích cực của em
+                        qua học kỳ I ạ.
                       </p>
                     </div>
                   </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <div className="rounded-xl bg-white/90 border border-[#DCE4F7] p-3.5 space-y-1.5">
-                      <div className="flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-lg bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center shrink-0">
-                          <Target className="w-3.5 h-3.5" strokeWidth={2.2} />
-                        </span>
-                        <span className="font-display text-[12.5px] font-bold text-[#181C32] leading-tight">
-                          Mỗi biểu tượng là một bài học
-                        </span>
-                      </div>
-                      <p className="text-[12px] text-[#475569] leading-relaxed">
-                        Mỗi lần rắn ăn một biểu tượng công cụ số giống như một lần em làm quen,
-                        thử nghiệm và từng bước tiếp thu kiến thức mới.
-                      </p>
-                    </div>
-
-                    <div className="rounded-xl bg-white/90 border border-[#FBCFE8] p-3.5 space-y-1.5">
-                      <div className="flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-lg bg-[#FDF2F8] text-[#DB2777] flex items-center justify-center shrink-0">
-                          <GraduationCap className="w-3.5 h-3.5" strokeWidth={2.2} />
-                        </span>
-                        <span className="font-display text-[12.5px] font-bold text-[#181C32] leading-tight">
-                          Thân rắn dài dần là hành trang
-                        </span>
-                      </div>
-                      <p className="text-[12px] text-[#475569] leading-relaxed">
-                        Từng công cụ không tách rời nhau mà nối tiếp, bổ trợ thành chuỗi năng lực
-                        số và kỹ năng học thuật ngày càng vững chắc hơn.
-                      </p>
-                    </div>
-
-                    <div className="rounded-xl bg-white/90 border border-[#A7F3D0] p-3.5 space-y-1.5">
-                      <div className="flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
-                          <Compass className="w-3.5 h-3.5" strokeWidth={2.2} />
-                        </span>
-                        <span className="font-display text-[12.5px] font-bold text-[#181C32] leading-tight">
-                          Điều khiển khéo là làm chủ AI
-                        </span>
-                      </div>
-                      <p className="text-[12px] text-[#475569] leading-relaxed">
-                        Càng đi xa càng cần quan sát và chọn hướng cẩn thận — cũng như khi dùng
-                        AI, em luôn cần kiểm chứng, tỉnh táo và giữ liêm chính học thuật.
-                      </p>
-                    </div>
-                  </div>
-
-                  <p className="text-[11.5px] text-[#64748B] pt-2 border-t border-dashed border-[#DCE4F7] leading-relaxed">
-                    Thay vì chỉ liệt kê công cụ bằng chữ, em mong góc nhỏ này mang lại một cảm
-                    giác nhẹ nhàng, gần gũi để thầy cô nhìn thấy hành trình học hỏi tích cực của
-                    em qua học kỳ I ạ.
-                  </p>
                 </div>
               )}
             </div>
@@ -1883,6 +2003,11 @@ export function GameConsoleHub({
                         onOpenProjects={() => {
                           playBeep(soundEnabled, 'open');
                           onNavigate('projects');
+                        }}
+                        onOpenSnake={(theme) => {
+                          resetSnake();
+                          setSnakeTheme(theme);
+                          setSnakeMode(true);
                         }}
                       />
                     )}
