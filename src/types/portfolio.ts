@@ -99,6 +99,78 @@ export type HighlightSection =
       title: string;
       caption?: string;
       items: { heading: string; body: string }[];
+    }
+  | {
+      type: 'score-chart';
+      title: string;
+      caption?: string;
+      maxScore: number;
+      seriesLabels: string[];
+      items: { label: string; scores: number[]; note: string }[];
+      summaryNote?: string;
+    }
+  | {
+      type: 'prompt-matrix';
+      title: string;
+      caption?: string;
+      groups: {
+        id: string;
+        tabLabel: string;
+        contextTitle?: string;
+        contextBody?: string;
+        prompts: {
+          level: string;
+          score?: string;
+          tone: 'basic' | 'improved' | 'advanced';
+          promptText: string;
+          outputExcerpt?: string;
+          techniqueNote?: string;
+        }[];
+      }[];
+    }
+  | {
+      type: 'source-cards';
+      title: string;
+      caption?: string;
+      items: {
+        number: string;
+        authors: string;
+        year: string;
+        title: string;
+        sourceType: string;
+        credibility?: string;
+        venue?: string;
+        url?: string;
+        urlLabel?: string;
+      }[];
+    }
+  | {
+      type: 'reading-artifact';
+      title: string;
+      caption?: string;
+      sourcePrompt?: string;
+      passageTitle: string;
+      passageParagraphs: string[];
+      highlightToken?: string;
+      vocabExercise?: {
+        instruction: string;
+        wordBank: string[];
+        items: { sentence: string; answer: string }[];
+      };
+      grammarExercise?: {
+        instruction: string;
+        items: { sentence: string; correction: string; reason: string }[];
+      };
+      speakingTask?: {
+        title: string;
+        context: string;
+        task: string;
+        frames: { role: string; frame: string }[];
+      };
+      writingTask?: {
+        title: string;
+        prompt: string;
+      };
     };
 
 export interface ProjectReport {

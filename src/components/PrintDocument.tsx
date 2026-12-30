@@ -547,6 +547,181 @@ export function PrintDocument({
                       ))}
                     </div>
                   )}
+
+                  {block.type === 'score-chart' && (
+                    <div className="space-y-2 text-[10px]">
+                      <div className="flex items-center gap-3 font-semibold text-[#475569]">
+                        {block.seriesLabels.map((lbl, sIdx) => (
+                          <span key={lbl} className="inline-flex items-center gap-1">
+                            <span
+                              className="inline-block w-2.5 h-2.5 rounded-xs"
+                              style={{
+                                backgroundColor:
+                                  sIdx === 0 ? '#F43F5E' : sIdx === 1 ? '#F59E0B' : pal.hex,
+                              }}
+                            />
+                            {lbl}
+                          </span>
+                        ))}
+                      </div>
+                      {block.items.map((it) => (
+                        <div key={it.label} className="rounded-lg border border-[#E2E8F0] bg-[#FAFCFF] p-2 space-y-1">
+                          <div className="font-bold text-[#181C32]">{it.label}</div>
+                          <div className="space-y-1">
+                            {it.scores.map((sc, sIdx) => (
+                              <div key={sIdx} className="flex items-center gap-2">
+                                <span className="w-16 text-[#475569]">{block.seriesLabels[sIdx]}</span>
+                                <div className="flex-1 h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
+                                  <div
+                                    className="h-full rounded-full"
+                                    style={{
+                                      width: `${Math.min(100, (sc / block.maxScore) * 100)}%`,
+                                      backgroundColor:
+                                        sIdx === 0 ? '#F43F5E' : sIdx === 1 ? '#F59E0B' : pal.hex,
+                                    }}
+                                  />
+                                </div>
+                                <span className="w-7 text-right font-mono font-bold tabular-nums">
+                                  {sc.toFixed(1)}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                          <div className="text-[#475569] leading-snug">{it.note}</div>
+                        </div>
+                      ))}
+                      {block.summaryNote && (
+                        <div className="rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] p-2 text-[#312E81]">
+                          {block.summaryNote}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {block.type === 'prompt-matrix' && (
+                    <div className="space-y-2.5 text-[10px]">
+                      {block.groups.map((grp) => (
+                        <div key={grp.id} className="space-y-1.5">
+                          <div className="font-bold text-[#181C32] border-b border-[#E2E8F0] pb-0.5">
+                            {grp.tabLabel}
+                            {grp.contextTitle ? ` — ${grp.contextTitle}` : ''}
+                          </div>
+                          {grp.prompts.map((p) => (
+                            <div
+                              key={`${grp.id}-${p.level}`}
+                              className="rounded-lg border border-[#DCE4F7] bg-[#FAFCFF] p-2 space-y-1"
+                            >
+                              <div className="font-bold" style={{ color: pal.strongText }}>
+                                {p.level}
+                                {p.score ? ` · ${p.score}` : ''}
+                              </div>
+                              <pre className="whitespace-pre-wrap font-mono text-[9px] bg-white border border-[#E2E8F0] rounded p-1.5 leading-snug">
+                                {p.promptText}
+                              </pre>
+                              {p.outputExcerpt && (
+                                <div className="text-[#334155] leading-snug">{p.outputExcerpt}</div>
+                              )}
+                              {p.techniqueNote && (
+                                <div className="text-[#525D7A] italic leading-snug">
+                                  Kỹ thuật: {p.techniqueNote}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {block.type === 'source-cards' && (
+                    <div className="grid grid-cols-2 gap-1.5 text-[9.5px]">
+                      {block.items.map((src) => (
+                        <div
+                          key={`${src.number}-${src.title}`}
+                          className="rounded-lg border border-[#E2E8F0] bg-[#FAFCFF] p-2 space-y-0.5"
+                        >
+                          <div className="font-mono font-bold" style={{ color: pal.strongText }}>
+                            [{src.number}] · {src.year} · {src.sourceType}
+                            {src.credibility ? ` · ${src.credibility}` : ''}
+                          </div>
+                          <div className="font-bold text-[#181C32] leading-snug">{src.title}</div>
+                          <div className="text-[#475569] leading-snug">
+                            {src.authors}
+                            {src.venue ? ` · ${src.venue}` : ''}
+                          </div>
+                          {src.url && (
+                            <div className="font-mono text-[#3B5BFD] break-all">{src.url}</div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {block.type === 'reading-artifact' && (
+                    <div className="space-y-2 text-[10px]">
+                      {block.sourcePrompt && (
+                        <div className="rounded-lg border border-[#DCE4F7] bg-[#F8FAFF] p-2">
+                          <div className="font-bold text-[#181C32] mb-0.5">Prompt TCSOL gốc:</div>
+                          <pre className="whitespace-pre-wrap font-mono text-[8.5px] leading-snug">
+                            {block.sourcePrompt}
+                          </pre>
+                        </div>
+                      )}
+                      <div
+                        className="rounded-lg border p-2.5 space-y-1"
+                        style={{ backgroundColor: pal.stickerBg, borderColor: pal.border }}
+                      >
+                        <div className="font-bold text-[12px]" style={{ color: pal.strongText }}>
+                          《{block.passageTitle}》
+                        </div>
+                        {block.passageParagraphs.map((para, pi) => (
+                          <p key={pi} className="text-[11px] leading-[1.85] text-[#181C32] indent-6">
+                            {para}
+                          </p>
+                        ))}
+                      </div>
+                      {block.vocabExercise && (
+                        <div className="rounded-lg border border-[#E2E8F0] bg-[#FAFCFF] p-2 space-y-1">
+                          <div className="font-bold text-[#181C32]">
+                            Từ vựng ({block.vocabExercise.wordBank.join(' / ')}):
+                          </div>
+                          {block.vocabExercise.items.map((it, vi) => (
+                            <div key={vi} className="text-[#334155]">
+                              {vi + 1}. {it.sentence} <strong>({it.answer})</strong>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {block.grammarExercise && (
+                        <div className="rounded-lg border border-[#E2E8F0] bg-[#FAFCFF] p-2 space-y-1">
+                          <div className="font-bold text-[#181C32]">Sửa lỗi bổ ngữ trạng thái “得”:</div>
+                          {block.grammarExercise.items.map((it, gi) => (
+                            <div key={gi} className="text-[#334155]">
+                              {gi + 1}. {it.sentence} → <strong>{it.correction}</strong>{' '}
+                              <span className="text-[#525D7A]">({it.reason})</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {block.speakingTask && (
+                        <div className="rounded-lg border border-[#E2E8F0] bg-white p-2 space-y-0.5">
+                          <div className="font-bold text-[#181C32]">{block.speakingTask.title}</div>
+                          <div className="text-[#334155]">{block.speakingTask.context}</div>
+                          {block.speakingTask.frames.map((f) => (
+                            <div key={f.role} className="text-[#181C32]">
+                              <strong>{f.role}:</strong> {f.frame}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {block.writingTask && (
+                        <div className="rounded-lg border border-[#E2E8F0] bg-white p-2 space-y-0.5">
+                          <div className="font-bold text-[#181C32]">{block.writingTask.title}</div>
+                          <div className="text-[#334155]">{block.writingTask.prompt}</div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
