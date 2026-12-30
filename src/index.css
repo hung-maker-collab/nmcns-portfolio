@@ -1264,6 +1264,16 @@ html.dark .theme-app .dm-card-amber {
   border-color: rgba(251, 191, 36, 0.42) !important;
 }
 
+html.dark .theme-app .dm-card-quote {
+  background:
+    radial-gradient(ellipse 68% 60% at 8% 10%, rgba(56, 189, 248, 0.18) 0%, transparent 65%),
+    radial-gradient(ellipse 62% 60% at 92% 90%, rgba(236, 72, 153, 0.2) 0%, transparent 66%),
+    radial-gradient(ellipse 50% 45% at 75% 18%, rgba(139, 92, 246, 0.22) 0%, transparent 68%),
+    #111a33 !important;
+  border-color: rgba(167, 139, 250, 0.46) !important;
+  box-shadow: 0 16px 38px rgba(3, 6, 18, 0.5) !important;
+}
+
 html.dark .theme-app .dm-plan-text {
   color: #e8edfa !important;
 }
